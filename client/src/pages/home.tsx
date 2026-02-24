@@ -4,6 +4,7 @@ import { Sprout, MapPin, Calendar, ShoppingCart, Droplets, Bug, Flower2 } from "
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import gtgRunner from "@assets/GTG_website_runner_1771974265276.png";
 import leafIcon from "@assets/leafgt1_1771974265276.png";
+import leafIconGreen from "@assets/leafgt2_1771974265277.png";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -45,7 +46,7 @@ export default function Home() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="w-full px-6 py-4 flex items-center justify-between border-b border-border bg-card">
         <img
-          src={gtgLogo}
+          src={leafIconGreen}
           alt="Green Thumb Gardening"
           className="h-10 object-contain"
           data-testid="img-logo-header"
@@ -59,19 +60,14 @@ export default function Home() {
       </header>
 
       <section className="relative flex flex-col items-center justify-center text-center px-6 py-20 bg-gradient-to-b from-card to-background">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-8 left-8 opacity-10">
-            <img src={leafIcon} alt="" className="w-32 h-40 object-contain" />
-          </div>
-          <div className="absolute top-12 right-12 opacity-10 rotate-12">
-            <img src={leafIcon} alt="" className="w-24 h-32 object-contain" />
-          </div>
-        </div>
-
         <div className="relative z-10 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-            <Sprout className="w-4 h-4" />
-            AI-Powered Garden Planning
+          <div className="mb-6">
+            <img
+              src={gtgLogo}
+              alt="Green Thumb Gardening"
+              className="h-20 md:h-24 object-contain mx-auto"
+              data-testid="img-logo-hero"
+            />
           </div>
 
           <h1
