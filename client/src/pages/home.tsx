@@ -112,36 +112,47 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="features" className="px-6 py-20 max-w-6xl mx-auto w-full">
-        <div className="text-center mb-14">
-          <h2
-            className="text-3xl md:text-4xl font-bold mb-4"
-            style={{ fontFamily: "Candara, Georgia, serif" }}
-            data-testid="text-features-headline"
-          >
-            Everything You Need to Grow
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            From seed to harvest — your AI garden advisor has you covered at every step.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, i) => (
-            <div
-              key={i}
-              className="bg-card border border-card-border rounded-lg p-6 hover-elevate"
-              data-testid={`card-feature-${i}`}
+      <section id="features" className="w-full px-6 py-20" style={{ backgroundColor: "#304f41" }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-14">
+            <h2
+              className="text-3xl md:text-4xl font-bold mb-4"
+              style={{ fontFamily: "Candara, Georgia, serif", color: "#eef3e4" }}
+              data-testid="text-features-headline"
             >
-              <div className="w-12 h-12 rounded-md bg-primary/10 text-primary flex items-center justify-center mb-4">
-                {feature.icon}
+              Everything You Need to Grow
+            </h2>
+            <p className="text-lg max-w-xl mx-auto" style={{ color: "rgba(238,243,228,0.7)" }}>
+              From seed to harvest — your AI garden advisor has you covered at every step.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, i) => (
+              <div
+                key={i}
+                className="rounded-lg p-6 hover-elevate"
+                style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(238,243,228,0.12)" }}
+                data-testid={`card-feature-${i}`}
+              >
+                <div
+                  className="w-12 h-12 rounded-md flex items-center justify-center mb-4"
+                  style={{ backgroundColor: "rgba(186,216,158,0.2)", color: "#bad89e" }}
+                >
+                  {feature.icon}
+                </div>
+                <h3
+                  className="font-semibold text-base mb-2"
+                  style={{ fontFamily: "Candara, Georgia, serif", color: "#eef3e4" }}
+                >
+                  {feature.title}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: "rgba(238,243,228,0.65)" }}>
+                  {feature.description}
+                </p>
               </div>
-              <h3 className="font-semibold text-base mb-2" style={{ fontFamily: "Candara, Georgia, serif" }}>
-                {feature.title}
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
