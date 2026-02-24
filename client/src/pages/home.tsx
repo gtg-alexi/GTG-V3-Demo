@@ -116,16 +116,6 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="w-full overflow-hidden bg-transparent">
-        <img
-          src={gtgRunner}
-          alt="Garden silhouette"
-          className="w-full object-cover opacity-60"
-          style={{ maxHeight: "80px" }}
-          data-testid="img-garden-runner"
-        />
-      </div>
-
       <section id="features" className="px-6 py-20 max-w-6xl mx-auto w-full">
         <div className="text-center mb-14">
           <h2
@@ -213,6 +203,16 @@ export default function Home() {
           </Button>
         </div>
       </section>
+
+      <div className="w-full overflow-hidden bg-transparent">
+        <img
+          src={gtgRunner}
+          alt="Garden silhouette"
+          className="w-full object-cover opacity-60"
+          style={{ maxHeight: "80px" }}
+          data-testid="img-garden-runner"
+        />
+      </div>
 
       <footer className="border-t border-border bg-card px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
