@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, Loader2, GraduationCap } from "lucide-react";
+import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, Loader2, GraduationCap, Check } from "lucide-react";
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import leafIcon from "@assets/leafgt2_1771974265277.png";
 import { apiRequest } from "@/lib/queryClient";
@@ -43,12 +43,12 @@ const STEPS = [
 ];
 
 const PRODUCE_SUGGESTIONS = [
-  "Tomatoes, basil, peppers",
-  "Salad greens, herbs, cucumbers",
-  "Root vegetables, kale, chard",
-  "Berries, herbs, edible flowers",
-  "Squash, beans, corn",
-  "Medicinal and culinary herbs",
+  "Tomatoes", "Basil", "Peppers", "Cucumbers", "Zucchini", "Kale",
+  "Lettuce", "Spinach", "Carrots", "Radishes", "Beets", "Garlic",
+  "Onions", "Green beans", "Peas", "Corn", "Squash", "Pumpkins",
+  "Strawberries", "Blueberries", "Herbs (mixed)", "Sunflowers",
+  "Lavender", "Mint", "Rosemary", "Thyme", "Chives", "Eggplant",
+  "Swiss chard", "Arugula",
 ];
 
 export default function GardenForm() {
@@ -56,6 +56,8 @@ export default function GardenForm() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingMessage, setGeneratingMessage] = useState("");
+  const [selectedPlants, setSelectedPlants] = useState<string[]>([]);
+  const [additionalPlants, setAdditionalPlants] = useState("");
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -79,6 +81,21 @@ export default function GardenForm() {
     "Adding pollinator and pest deterrent recommendations...",
     "Finalizing your complete garden plan...",
   ];
+
+  const togglePlant = (plant: string) => {
+    const updated = selectedPlants.includes(plant)
+      ? selectedPlants.filter((p) => p !== plant)
+      : [...selectedPlants, plant];
+    setSelectedPlants(updated);
+    const combined = [...updated, ...(additionalPlants.trim() ? [additionalPlants.trim()] : [])].join(", ");
+    form.setValue("producePreferences", combined, { shouldValidate: false });
+  };
+
+  const syncAdditionalPlants = (value: string) => {
+    setAdditionalPlants(value);
+    const combined = [...selectedPlants, ...(value.trim() ? [value.trim()] : [])].join(", ");
+    form.setValue("producePreferences", combined, { shouldValidate: false });
+  };
 
   const validateStep = async (step: number): Promise<boolean> => {
     const fieldsPerStep: Record<number, (keyof FormData)[]> = {
@@ -345,35 +362,59 @@ export default function GardenForm() {
               )}
 
               {currentStep === 4 && (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
-                    <Label htmlFor="producePreferences" className="text-sm font-medium mb-1.5 block">
-                      What would you like to grow?
+                    <Label className="text-sm font-medium mb-2 block">
+                      Select plants you'd like to grow
+                    </Label>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Pick as many as you like — we'll tailor your plan to fit them all in your space.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {PRODUCE_SUGGESTIONS.map((plant) => {
+                        const isSelected = selectedPlants.includes(plant);
+                        return (
+                          <button
+                            key={plant}
+                            type="button"
+                            onClick={() => togglePlant(plant)}
+                            className={`text-xs px-3 py-1.5 rounded-md font-medium transition-colors relative ${
+                              isSelected
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-secondary text-secondary-foreground hover-elevate"
+                            }`}
+                            data-testid={`button-plant-${plant.toLowerCase().replace(/\s+/g, "-")}`}
+                          >
+                            {isSelected && <Check className="w-3 h-3 inline mr-1" />}
+                            {plant}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {selectedPlants.length > 0 && (
+                      <p className="text-xs text-primary mt-2 font-medium">
+                        {selectedPlants.length} plant{selectedPlants.length !== 1 ? "s" : ""} selected
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="additionalPlantsInput" className="text-sm font-medium mb-1.5 block">
+                      Anything else you'd like to grow? (optional)
                     </Label>
                     <Textarea
-                      id="producePreferences"
-                      placeholder="e.g., tomatoes, herbs, salad greens, peppers..."
-                      rows={3}
-                      {...form.register("producePreferences")}
+                      id="additionalPlantsInput"
+                      placeholder="e.g., dragon fruit, turmeric, lemongrass..."
+                      rows={2}
+                      value={additionalPlants}
+                      onChange={(e) => syncAdditionalPlants(e.target.value)}
                       data-testid="textarea-produce-preferences"
                     />
-                    {form.formState.errors.producePreferences && (
-                      <p className="text-destructive text-xs mt-1">{form.formState.errors.producePreferences.message}</p>
-                    )}
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {PRODUCE_SUGGESTIONS.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => form.setValue("producePreferences", s)}
-                          className="text-xs bg-secondary text-secondary-foreground px-2.5 py-1 rounded-md hover-elevate"
-                          data-testid={`button-produce-suggestion-${s.split(",")[0]}`}
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
                   </div>
+
+                  {form.formState.errors.producePreferences && (
+                    <p className="text-destructive text-xs">{form.formState.errors.producePreferences.message}</p>
+                  )}
                 </div>
               )}
 
