@@ -65,7 +65,7 @@ export default function Home() {
             <img
               src={gtgLogo}
               alt="Green Thumb Gardening"
-              className="w-full object-contain mx-auto"
+              className="w-1/2 object-contain mx-auto"
               data-testid="img-logo-hero"
             />
           </div>
