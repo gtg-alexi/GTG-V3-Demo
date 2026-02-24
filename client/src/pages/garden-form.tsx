@@ -15,9 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, Loader2, GraduationCap, Check } from "lucide-react";
+import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, GraduationCap, Check } from "lucide-react";
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
-import leafIcon from "@assets/leafgt2_1771974265277.png";
+import loadingGif from "@assets/Loading_Icon_1771975273005.GIF";
 import { apiRequest } from "@/lib/queryClient";
 
 const formSchema = z.object({
@@ -160,13 +160,14 @@ export default function GardenForm() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
         <div className="text-center max-w-md">
-          <div className="relative mb-8">
-            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-              <Loader2 className="w-12 h-12 text-primary animate-spin" />
-            </div>
-            <div className="absolute -top-2 -right-2">
-              <img src={leafIcon} alt="" className="w-10 h-12 object-contain opacity-50 animate-bounce" style={{ animationDelay: "0.5s" }} />
-            </div>
+          <div className="mb-6 flex items-center justify-center">
+            <img
+              src={loadingGif}
+              alt="Loading..."
+              className="w-40 h-40 object-contain"
+              style={{ mixBlendMode: "multiply" }}
+              data-testid="img-loading-gif"
+            />
           </div>
           <h2
             className="text-2xl font-bold mb-3"
