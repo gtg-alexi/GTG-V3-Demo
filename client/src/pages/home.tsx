@@ -91,7 +91,7 @@ export default function Home() {
             <Button
               size="lg"
               onClick={() => setLocation("/plan")}
-              className="text-base px-8"
+              className="text-base px-8 flex-1"
               data-testid="button-get-started-hero"
             >
               <Sprout className="w-5 h-5 mr-2" />
@@ -103,7 +103,7 @@ export default function Home() {
               onClick={() => {
                 document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="text-base px-8"
+              className="text-base px-8 flex-1"
               data-testid="button-learn-more"
             >
               How It Works
