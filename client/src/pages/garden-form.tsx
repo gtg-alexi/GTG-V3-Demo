@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, Loader2 } from "lucide-react";
+import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, ChevronLeft, Sprout, Loader2, GraduationCap } from "lucide-react";
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import leafIcon from "@assets/leafgt2_1771974265277.png";
 import { apiRequest } from "@/lib/queryClient";
@@ -37,8 +37,9 @@ const STEPS = [
   { id: 1, title: "Your Location", subtitle: "Where will you be gardening?", icon: <MapPin className="w-5 h-5" /> },
   { id: 2, title: "Space & Budget", subtitle: "Tell us about your resources", icon: <SquareStack className="w-5 h-5" /> },
   { id: 3, title: "Your Schedule", subtitle: "How much time can you commit?", icon: <Clock className="w-5 h-5" /> },
-  { id: 4, title: "What to Grow", subtitle: "Your preferences and experience", icon: <Leaf className="w-5 h-5" /> },
-  { id: 5, title: "Existing Setup", subtitle: "Tools and current garden setup", icon: <Wrench className="w-5 h-5" /> },
+  { id: 4, title: "What to Grow", subtitle: "Your produce preferences", icon: <Leaf className="w-5 h-5" /> },
+  { id: 5, title: "Experience Level", subtitle: "How seasoned is your green thumb?", icon: <GraduationCap className="w-5 h-5" /> },
+  { id: 6, title: "Existing Setup", subtitle: "Tools and current garden setup", icon: <Wrench className="w-5 h-5" /> },
 ];
 
 const PRODUCE_SUGGESTIONS = [
@@ -84,8 +85,9 @@ export default function GardenForm() {
       1: ["location"],
       2: ["gardenSpace", "budget"],
       3: ["timeAvailable"],
-      4: ["producePreferences", "experienceLevel"],
-      5: [],
+      4: ["producePreferences"],
+      5: ["experienceLevel"],
+      6: [],
     };
     const fields = fieldsPerStep[step] || [];
     const result = await form.trigger(fields);
@@ -372,31 +374,37 @@ export default function GardenForm() {
                       ))}
                     </div>
                   </div>
-                  <div>
-                    <Label htmlFor="experienceLevel" className="text-sm font-medium mb-1.5 block">
-                      Experience Level
-                    </Label>
-                    <Select
-                      onValueChange={(v) => form.setValue("experienceLevel", v)}
-                      defaultValue={form.getValues("experienceLevel")}
-                    >
-                      <SelectTrigger id="experienceLevel" data-testid="select-experience-level">
-                        <SelectValue placeholder="Select your gardening experience" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="beginner">Beginner — just getting started</SelectItem>
-                        <SelectItem value="moderate">Moderate — grown some plants before</SelectItem>
-                        <SelectItem value="advanced">Advanced — experienced gardener</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.experienceLevel && (
-                      <p className="text-destructive text-xs mt-1">{form.formState.errors.experienceLevel.message}</p>
-                    )}
-                  </div>
                 </div>
               )}
 
               {currentStep === 5 && (
+                <div>
+                  <Label htmlFor="experienceLevel" className="text-sm font-medium mb-1.5 block">
+                    Your gardening experience level
+                  </Label>
+                  <Select
+                    onValueChange={(v) => form.setValue("experienceLevel", v)}
+                    defaultValue={form.getValues("experienceLevel")}
+                  >
+                    <SelectTrigger id="experienceLevel" data-testid="select-experience-level">
+                      <SelectValue placeholder="Select your gardening experience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="beginner">Beginner — just getting started</SelectItem>
+                      <SelectItem value="moderate">Moderate — grown some plants before</SelectItem>
+                      <SelectItem value="advanced">Advanced — experienced gardener</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {form.formState.errors.experienceLevel && (
+                    <p className="text-destructive text-xs mt-1">{form.formState.errors.experienceLevel.message}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-2">
+                    This helps us pitch recommendations at the right level — simpler care routines for beginners, more advanced techniques for experienced growers.
+                  </p>
+                </div>
+              )}
+
+              {currentStep === 6 && (
                 <div className="space-y-4">
                   <div>
                     <Label htmlFor="existingTools" className="text-sm font-medium mb-1.5 block">
