@@ -112,7 +112,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="features" className="w-full px-6 py-20" style={{ backgroundColor: "#304f41" }}>
+      <section id="features" className="w-full px-6 py-20" style={{ backgroundColor: "rgba(48,79,65,0.85)" }}>
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
             <h2
