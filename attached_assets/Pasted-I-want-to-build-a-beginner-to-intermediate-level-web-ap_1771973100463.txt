@@ -1,0 +1,55 @@
+I want to build a beginner-to-intermediate level web app MVP on Replit using React and Tailwind CSS. This app will serve as a demo version of a larger digital platform focused on personalized gardening advice.
+
+📌 Project Summary:
+Build a web app that uses Claude’s API to act as a smart gardening assistant. This assistant should generate personalized gardening plans based on user input and respond with detailed recommendations. The interface should follow a blueprint I designed on Figma (link below), and the project should be built to run and test fully within Replit, but hosted on Vercel when complete.
+
+📥 User Inputs:
+- Location (city/state)
+- Available garden space
+- Budget for garden setup (in square feet)
+- Time available per week
+- Produce preferences
+- Experience level (beginner, moderate, advanced)
+- Current tools or existing garden setup
+
+📤 Output:
+- Feasible garden plan
+- Setup instructions
+- Shopping & materials list
+- Planting season guide
+- Care and watering schedule
+- Regional pollinator-supportive plants
+- Natural pest-deterrent plant suggestions
+- Bias toward heirloom/organic/specialty crops (if user budget allows)
+
+📈 Milestones:
+1. **Milestone 1** – Basic API Integration:
+   - Input form to collect user data
+   - Backend call to GPT API to return custom garden plan
+2. **Milestone 2** – Add User Data Memory:
+   - Allow data persistence for session or prototype DB (e.g., localStorage or Supabase)
+3. **Milestone 3** – Visual Planning Enhancement:
+   - Automatically generate or suggest a blueprint-style garden layout based on GPT output
+   - Consider using Figma API or a drawing library like Konva.js, or placeholder images
+
+🎨 Figma Design Blueprint:
+https://www.figma.com/design/bFyGw7qHpU6MDFiJZQqNtr/GTG?node-id=22-88
+
+🧰 Technologies I Want to Use:
+- React (frontend)
+- Tailwind CSS (styling)
+- Vercel (deployment)
+- Replit (development environment)
+- Claude  API
+- [Optional] Supabase for simple backend storage
+- [Optional] DALL·E or SVG generator for Milestone 3 visual blueprint
+
+🤖 Guidance Needed:
+- Step-by-step setup of project from scratch on Replit
+- Help with Claude API integration and security on Replit
+- Suggestions for low-code UI form generation
+- Integration of Figma design
+- How to test API calls locally on Replit
+- How to prepare project for deployment on Vercel
+- Suggestions for additional tools I might need
+- I am new to coding, so please explain core concepts as you build
