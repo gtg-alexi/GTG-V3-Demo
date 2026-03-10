@@ -59,7 +59,7 @@ export default function Home() {
         </Button>
       </header>
 
-      <section className="relative flex flex-col items-center justify-center text-center px-6 py-20 bg-gradient-to-b from-card to-background">
+      <section className="relative flex flex-col items-center justify-center text-center px-6 py-[100px] w-full bg-card">
         <div className="relative z-10 max-w-3xl mx-auto">
           <div className="mb-6">
             <img
