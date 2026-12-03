@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -97,6 +97,7 @@ function spaceArea(space: Space) {
 export default function GardenForm() {
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
+  const advancingStep = useRef(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingMessage, setGeneratingMessage] = useState("");
   const [generationError, setGenerationError] = useState("");
@@ -167,7 +168,13 @@ export default function GardenForm() {
     return true;
   };
   const handleNext = async () => {
-    if (await validateStep(currentStep) && currentStep < STEPS.length) setCurrentStep((step) => step + 1);
+    if (advancingStep.current || currentStep >= STEPS.length) return;
+    advancingStep.current = true;
+    try {
+      if (await validateStep(currentStep)) setCurrentStep(currentStep + 1);
+    } finally {
+      advancingStep.current = false;
+    }
   };
 
   const generatingMessages = ["Reading your local growing conditions...", "Finding crops that fit your space...", "Laying out a gentle planting rhythm...", "Gathering practical supplies and care notes...", "Checking the plan against your budget...", "Putting the finishing touches on your garden plan..."];
@@ -251,7 +258,7 @@ export default function GardenForm() {
                 <div><h1 className="text-xl sm:text-2xl font-bold" style={{ fontFamily: "Candara, Georgia, serif" }} data-testid="text-step-title">{STEPS[currentStep - 1].title}</h1><p className="text-sm text-muted-foreground">{STEPS[currentStep - 1].subtitle}</p></div>
               </div>
             </div>
-            <form onSubmit={form.handleSubmit(onSubmit)} onKeyDown={(event) => { if (event.key === "Enter" && currentStep < 6 && (event.target as HTMLElement).tagName !== "TEXTAREA") event.preventDefault(); }} className="space-y-5">
+            <form onSubmit={(event) => event.preventDefault()} className="space-y-5">
               {currentStep === 1 && <div className="gt-step-content space-y-5">
                 <div><Label htmlFor="location" className="text-sm font-semibold mb-2 block">City & state / region</Label><div className="relative"><MapPin className="absolute left-3 top-3 h-4 w-4 text-primary" /><Input id="location" className="pl-9" placeholder="e.g., Austin, Texas" {...form.register("location")} data-testid="input-location" /></div>{errorFor("location") && <p className="text-destructive text-xs mt-1">{errorFor("location")}</p>}<p className="text-xs text-muted-foreground mt-2">Your local climate helps us recommend the right planting windows and frost dates.</p></div>
                 <div className="gt-location-note"><Sprout size={20} /><span>We plan for real backyards, balconies and windowsills — wherever your patch of green lives.</span></div>
@@ -328,7 +335,7 @@ export default function GardenForm() {
 
               <div className="flex gap-3 pt-3">
                 {currentStep > 1 && <Button type="button" variant="outline" onClick={() => setCurrentStep((step) => step - 1)} className="flex-1" data-testid="button-back"><ChevronLeft className="w-4 h-4 mr-1" />Back</Button>}
-                {currentStep < STEPS.length ? <Button type="button" onClick={handleNext} className="flex-1" data-testid="button-next">Continue<ChevronRight className="w-4 h-4 ml-1" /></Button> : <Button type="submit" className="flex-1" data-testid="button-generate-plan"><Sprout className="w-4 h-4 mr-2" />Generate my garden plan</Button>}
+                {currentStep < STEPS.length ? <Button key="continue" type="button" onClick={handleNext} className="flex-1" data-testid="button-next">Continue<ChevronRight className="w-4 h-4 ml-1" /></Button> : <Button key="generate" type="button" onClick={form.handleSubmit(onSubmit)} className="flex-1" data-testid="button-generate-plan"><Sprout className="w-4 h-4 mr-2" />Generate my garden plan</Button>}
               </div>
             </form>
           </section>
