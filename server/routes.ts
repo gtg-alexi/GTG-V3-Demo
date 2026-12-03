@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import Anthropic from "@anthropic-ai/sdk";
+import { gardenRequestSchema, gardenResourceInstructions } from "../shared/garden-request";
 
 const anthropic = new Anthropic({
   apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
@@ -14,6 +15,13 @@ export async function registerRoutes(
 
   app.post("/api/generate-garden-plan", async (req, res) => {
     try {
+      const parsed = gardenRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: "Please check your garden details",
+          issues: parsed.error.flatten().fieldErrors,
+        });
+      }
       const {
         location,
         gardenSpace,
@@ -22,19 +30,22 @@ export async function registerRoutes(
         producePreferences,
         experienceLevel,
         existingTools,
+        ownedTools,
         additionalNotes,
-      } = req.body;
+      } = parsed.data;
 
       const prompt = `You are an expert gardening advisor for Green Thumb Gardening. Generate a comprehensive, personalized garden plan based on the following user information:
 
 **Location:** ${location}
 **Available Garden Space:** ${gardenSpace} square feet
 **Budget:** $${budget}
-**Time Available Per Week:** ${timeAvailable} hours
+**Time Available Per Week:** ${timeAvailable}
 **Produce Preferences:** ${producePreferences}
 **Experience Level:** ${experienceLevel}
 **Existing Tools/Setup:** ${existingTools || "None specified"}
 **Additional Notes:** ${additionalNotes || "None"}
+
+${gardenResourceInstructions(budget, ownedTools)}
 
 Please provide a detailed, well-structured garden plan in the following JSON format. Be specific and practical for their location and experience level. Bias toward heirloom, organic, and specialty crops if the budget allows:
 
@@ -125,7 +136,7 @@ Please provide a detailed, well-structured garden plan in the following JSON for
   "beginnerTips": ["string"]
 }
 
-Make the plan realistic, encouraging, and tailored specifically to their location (consider local climate, frost dates, and regional conditions). Include 6-10 recommended plants, 4-6 setup steps, 8-15 shopping list items, and a full 12-month planting calendar. Return ONLY the JSON, no additional text.`;
+Make the plan realistic, encouraging, and tailored specifically to their location (consider local climate, frost dates, and regional conditions). Include 6-10 recommended plants if space permits, 4-6 setup steps, only necessary shopping list items (normally 8-15, but fewer or none when budget or owned inventory calls for it), and a full 12-month planting calendar. Resource constraints take priority over all item counts. Return ONLY the JSON, no additional text.`;
 
       const message = await anthropic.messages.create({
         model: "claude-sonnet-4-6",

@@ -1,0 +1,1 @@
+- [Planner scope](planner-scope.md) — photo-based space measurement is a future feature; existing tools must reduce the shopping list.
