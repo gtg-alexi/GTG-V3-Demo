@@ -41,6 +41,16 @@ test("supports older requests without checked inventory", () => {
   assert.deepEqual(gardenRequestSchema.parse(request).ownedTools, []);
 });
 
+test("accepts household sizes from 1 to 9 and treats 10+ as an open-ended size", () => {
+  for (const householdSize of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"]) {
+    assert.equal(gardenRequestSchema.parse({ ...request, householdSize }).householdSize, householdSize);
+  }
+  assert.equal(gardenRequestSchema.parse(request).householdSize, "1");
+  for (const householdSize of ["0", "-1", "1.5", "10", "11", "", 5, null]) {
+    assert.equal(gardenRequestSchema.safeParse({ ...request, householdSize }).success, false);
+  }
+});
+
 test("zero-budget instructions override shopping counts and exclude owned items", () => {
   const instructions = gardenResourceInstructions("0", ["Planter pots", "5 Gallon buckets"]);
   assert.match(instructions, /ZERO-DOLLAR/);

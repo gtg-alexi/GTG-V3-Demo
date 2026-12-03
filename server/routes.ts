@@ -25,6 +25,7 @@ export async function registerRoutes(
       const {
         location,
         gardenSpace,
+        householdSize,
         budget,
         timeAvailable,
         producePreferences,
@@ -38,6 +39,7 @@ export async function registerRoutes(
 
 **Location:** ${location}
 **Available Garden Space:** ${gardenSpace} square feet
+**Household Size:** ${householdSize === "10+" ? "10 or more" : householdSize} people. Tailor crop quantities and harvest expectations to this household while respecting available space, time, and budget. Be honest if the garden can only supplement their needs.
 **Budget:** $${budget}
 **Time Available Per Week:** ${timeAvailable}
 **Produce Preferences:** ${producePreferences}

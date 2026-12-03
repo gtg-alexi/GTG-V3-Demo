@@ -7,10 +7,13 @@ const numericText = (minimum: number, exclusive = false) =>
     exclusive ? "Enter an area greater than zero" : "Enter a nonnegative budget",
   );
 
+export const householdSizeSchema = z.enum(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"]);
+
 export const gardenRequestSchema = z.object({
   location: z.string().trim().min(2).max(300),
   gardenSpace: numericText(0, true),
   budget: numericText(0),
+  householdSize: householdSizeSchema.optional().default("1"),
   timeAvailable: z.string().trim().min(1).max(100),
   producePreferences: z.string().trim().min(3).max(5000),
   experienceLevel: z.string().trim().min(1).max(100),

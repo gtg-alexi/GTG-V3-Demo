@@ -12,6 +12,7 @@ import { MapPin, SquareStack, DollarSign, Clock, Leaf, Wrench, ChevronRight, Che
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import loadingGif from "@assets/Loading_Icon_1771975273005.GIF?url";
 import { apiRequest } from "@/lib/queryClient";
+import { householdSizeSchema } from "@shared/garden-request";
 import { ProducePicker } from "@/components/garden-planner/produce-picker";
 import "@/components/garden-planner/garden-planner.css";
 
@@ -19,6 +20,7 @@ const formSchema = z.object({
   location: z.string().trim().min(2, "Please enter your city and state"),
   gardenSpace: z.string().refine((value) => Number.isFinite(Number(value)) && Number(value) > 0, "Enter a positive garden area in square feet"),
   budget: z.string().refine((value) => value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) >= 0, "Enter a valid budget of $0 or more"),
+  householdSize: householdSizeSchema,
   timeAvailable: z.string().min(1, "Please choose your weekly gardening time"),
   producePreferences: z.string().min(1, "Choose at least one thing you'd like to grow"),
   experienceLevel: z.string().min(1, "Choose your gardening experience"),
@@ -111,7 +113,7 @@ export default function GardenForm() {
   const [experienceStage, setExperienceStage] = useState(0);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: { location: "", gardenSpace: "", budget: "", timeAvailable: "1", producePreferences: "", experienceLevel: EXPERIENCE_STAGES[0].value, existingTools: "", additionalNotes: "" },
+    defaultValues: { location: "", gardenSpace: "", budget: "", householdSize: "1", timeAvailable: "1", producePreferences: "", experienceLevel: EXPERIENCE_STAGES[0].value, existingTools: "", additionalNotes: "" },
   });
 
   const chosenExperience = EXPERIENCE_STAGES[experienceStage];
@@ -142,7 +144,7 @@ export default function GardenForm() {
   };
 
   const validateStep = async (step: number) => {
-    const fields: Record<number, (keyof FormData)[]> = { 1: ["location"], 2: ["gardenSpace", "budget"], 3: ["timeAvailable"], 4: ["producePreferences"], 5: ["experienceLevel"], 6: [] };
+    const fields: Record<number, (keyof FormData)[]> = { 1: ["location"], 2: ["gardenSpace", "householdSize", "budget"], 3: ["timeAvailable"], 4: ["producePreferences"], 5: ["experienceLevel"], 6: [] };
     const valid = await form.trigger(fields[step] || []);
     if (!valid) return false;
     if (step === 2) {
@@ -201,6 +203,7 @@ export default function GardenForm() {
     const requestData = {
       location: data.location.trim(),
       gardenSpace: data.gardenSpace,
+      householdSize: data.householdSize,
       budget: data.budget,
       timeAvailable: WEEKLY_HOURS.find((item) => item.value === data.timeAvailable)?.request ?? data.timeAvailable,
       producePreferences: data.producePreferences,
@@ -279,6 +282,31 @@ export default function GardenForm() {
                   <p className="text-[11px] text-muted-foreground mt-2">Type your area right inside the picture. Decimals are welcome — 25.5 sq ft is a medium plot.</p>
                   {errorFor("gardenSpace") && <p role="alert" className="text-destructive text-xs mt-1">{errorFor("gardenSpace")}</p>}
                   <div className="gt-coming-soon"><Camera size={18} /><span><b>Measure with a photo</b><small>Coming soon · enter your area above for now</small></span><span className="gt-coming-tag">SOON</span></div>
+                </div>
+                <div className="border-t border-border pt-5">
+                  <div className="gt-slider-heading mb-3">
+                    <div>
+                      <Label htmlFor="household-size-slider" className="text-sm font-semibold">Household size</Label>
+                      <p className="text-xs text-muted-foreground mt-1">How many people are you growing for?</p>
+                    </div>
+                    <output htmlFor="household-size-slider" className="gt-slider-value" aria-live="polite">
+                      {form.watch("householdSize")} {form.watch("householdSize") === "1" ? "person" : "people"}
+                    </output>
+                  </div>
+                  <input
+                    id="household-size-slider"
+                    className="gt-range"
+                    type="range"
+                    min="1"
+                    max="10"
+                    step="1"
+                    value={form.watch("householdSize") === "10+" ? 10 : Number(form.watch("householdSize"))}
+                    onChange={(event) => form.setValue("householdSize", householdSizeSchema.parse(Number(event.target.value) === 10 ? "10+" : event.target.value), { shouldValidate: true, shouldDirty: true })}
+                    aria-valuetext={form.watch("householdSize") === "10+" ? "10 or more people" : `${form.watch("householdSize")} ${form.watch("householdSize") === "1" ? "person" : "people"}`}
+                    data-testid="slider-household-size"
+                  />
+                  <div className="gt-range-ticks"><span>1 person</span><span>10+ people</span></div>
+                  {errorFor("householdSize") && <p role="alert" className="text-destructive text-xs mt-1">{errorFor("householdSize")}</p>}
                 </div>
                 <div className="border-t border-border pt-5">
                   <Label htmlFor="budget" className="text-sm font-semibold mb-2 block"><DollarSign className="w-4 h-4 inline mr-1 text-primary" />Setup budget</Label>
