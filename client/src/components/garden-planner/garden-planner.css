@@ -49,7 +49,6 @@
 .gt-market .gt-herb-composite img:nth-child(3) { left:5px; top:0; }
 .gt-market .gt-produce-name { max-width:100%; color:#536451; font-size:inherit; font-weight:700; line-height:1.12; text-align:center; overflow-wrap:anywhere; }
 .gt-market .gt-picked-mark { position:absolute; right:1px; top:1px; display:grid; place-items:center; width:13px; height:13px; border-radius:50%; background:#527855; color:#fff; }
-.gt-extra-toggle { grid-column:1/-1; justify-self:start; border:0; padding:.4rem 0; color:#547a56; background:transparent; cursor:pointer; font-size:.7rem; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 .gt-market .gt-basket { padding:.8rem .65rem .7rem; border:1px solid #d6c5a4; border-radius:12px; background:#f4ead2; box-shadow:0 5px 0 #dfd0af; text-align:center; }
 .gt-market .gt-basket-header { display:flex; align-items:center; justify-content:space-between; color:#83634b; font-size:.6rem; font-weight:900; letter-spacing:.13em; }
 .gt-market .gt-basket-header b { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#527855; color:#fff9e7; font-family:monospace; font-size:.72rem; }
@@ -86,7 +85,6 @@
   .gt-market-intro { display:block; }
   .gt-market-intro>p { margin:.5rem 0 0; }
   .gt-market-stalls { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .gt-extra-toggle { grid-column:1/-1; }
 }
 .gt-planner-page { background-image:radial-gradient(ellipse at 50% -20%,rgba(199,209,166,.26),transparent 55%); }
 .gt-form-shell { transition:max-width .22s ease; }

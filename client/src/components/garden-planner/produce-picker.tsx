@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Check, X } from "lucide-react";
 import "./garden-planner.css";
 
@@ -103,7 +103,6 @@ function StandPanel({ stand, selected, onToggle }: { stand: Stand; selected: str
 }
 
 export function ProducePicker({ selected, onChange }: { selected: string[]; onChange: (plants: string[]) => void }) {
-  const [showExtras, setShowExtras] = useState(true);
   const toggle = (name: string) => onChange(selected.includes(name) ? selected.filter((plant) => plant !== name) : [...selected, name]);
   const remove = (name: string) => onChange(selected.filter((plant) => plant !== name));
 
@@ -114,8 +113,9 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
         <p>Tap a crop or drag it to the basket. Focus a little pixel crop to see its name.</p>
       </div>
       <div className="gt-market-layout">
-        <div className="gt-market-stalls gt-market-stalls-left" aria-label="Vegetable stands, families one through four">
+        <div className="gt-market-stalls gt-market-stalls-left" aria-label="Bulb, root, tuber, stem, herb and fruit stands">
           {vegetableStands.slice(0, 4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
+          {extras.slice(0, 2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
         </div>
         <aside className="gt-basket-wrap">
           <div
@@ -150,12 +150,9 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
           </div>
           <p className="gt-selection-note">{selected.length ? `${selected.length} kind${selected.length === 1 ? "" : "s"} of good things to grow.` : "Choose one or more crops to get started."}</p>
         </aside>
-        <div className="gt-market-stalls gt-market-stalls-right" aria-label="Vegetable stands, families five through seven">
+        <div className="gt-market-stalls gt-market-stalls-right" aria-label="Leafy, flower, fruit vegetable and pollinator stands">
           {vegetableStands.slice(4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-          <button className="gt-extra-toggle" type="button" onClick={() => setShowExtras(!showExtras)} aria-expanded={showExtras}>
-            {showExtras ? "Hide" : "Browse"} herb, fruit & flower extras
-          </button>
-          {showExtras && extras.map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
+          {extras.slice(2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
         </div>
       </div>
     </div>
