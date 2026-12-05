@@ -48,6 +48,9 @@ const extras: Stand[] = [
   ] },
   { title: "Pollinator flowers", kind: "blossom", items: [
     { name: "Sunflowers", kind: "sunflowers", color: "#d6a43d" }, { name: "Lavender", kind: "lavender", color: "#8a789c" },
+    { name: "Marigolds", kind: "marigolds", color: "#dfa044" },
+    { name: "Nasturtiums", kind: "nasturtiums", color: "#d87943" },
+    { name: "Bee balm", kind: "bee-balm", color: "#b66d91" },
   ] },
 ];
 
