@@ -70,24 +70,19 @@ export function bedTierForArea(area: number): string | null {
 }
 
 function GrowingPlant({ stage }: { stage: number }) {
-  const height = 10 + stage * 8;
-  const stemTop = 54 - height;
+  const stageArtwork = [
+    "zinnia-1-seed.svg",
+    "zinnia-2-sprout.svg",
+    "zinnia-3-seedling.svg",
+    "zinnia-4-bud.svg",
+    "zinnia-5-bloom.svg",
+  ][stage];
   return (
-    <svg viewBox="0 0 120 104" className="gt-growth-art" role="img" aria-label={`${EXPERIENCE_STAGES[stage].label} plant illustration`}>
-      <path d="M15 84h90v7H15zM22 91h76v6H22z" fill="#9d7146" />
-      <path d={`M60 82V${stemTop + 15}`} stroke="#4d7950" strokeWidth="5" strokeLinecap="square" />
-      {stage >= 1 && <path d={`M58 ${stemTop + 28}l-17-10-4 5 20 12`} fill="#75a264" />}
-      {stage >= 2 && <path d={`M62 ${stemTop + 35}l19-12 4 5-21 14`} fill="#7da96b" />}
-      {stage >= 3 && <path d={`M60 ${stemTop + 17}l-12-8-4 4 16 12`} fill="#659457" />}
-      {stage >= 4 && <path d={`M60 ${stemTop + 18}v-9`} stroke="#4d7950" strokeWidth="4" />}
-      {stage === 0 ? <path d="M55 79h10v7H55z" fill="#d7b65b" /> : <path d={`M45 ${stemTop + 13}q7-9 15 0q-8 9-15 0m16 8q8-9 16-1q-8 10-16 1`} fill="#79a166" />}
-      {stage === 4 && <g transform={`translate(60 ${stemTop + 16})`}>
-        <path d="M-4-12h8v8h-8zm-12-4h8v8h-8zm24 0h8v8h-8zm-12-12h8v8h-8zm-12 9h8v8h-8zm24 0h8v8h-8z" fill="#c94d52" />
-        <path d="M-4-12h8v8h-8zm-12-4h8v8h-8zm24 0h8v8h-8zm-12-12h8v8h-8z" fill="#df6660" />
-        <path d="M-3-15h6v7h-6z" fill="#e6c067" />
-      </g>}
-      <path d="M34 84h52" stroke="#76543c" strokeWidth="2" />
-    </svg>
+    <img
+      className="gt-growth-art"
+      src={`/green-thumb-sprites/assets/experience/svg/${stageArtwork}`}
+      alt={`${EXPERIENCE_STAGES[stage].label} zinnia illustration`}
+    />
   );
 }
 

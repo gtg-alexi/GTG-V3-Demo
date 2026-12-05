@@ -1,0 +1,174 @@
+/* =========================================================
+   Green Thumb Grub · Market components
+   Farmstand kit, crop cards, basket, experience zinnia.
+   Pixel art is drawn at 1x and scaled with --gt-s (whole numbers keep it crisp).
+   ========================================================= */
+
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen.woff") format("woff");
+  font-display: swap;
+}
+
+:root {
+  --gt-s: 2;                       /* pixel scale for stands and cards */
+  --gt-basil: #304f41;
+  --gt-thyme: #4b7f64;
+  --gt-dirt: #4a3834;
+  --gt-card: #f7f2e2;
+  --gt-card-edge: #e4d4b2;
+  --gt-picked: #e6efd7;
+  --gt-label-font: "Montserrat", "Segoe UI", system-ui, sans-serif;
+}
+
+.gt-pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* ---------------- Farmstand ---------------- */
+.gt-stand {
+  --u: calc(var(--gt-s) * 1px);
+  --gt-cols: 3;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 29) calc(var(--u) * 13) calc(var(--u) * 13);
+  image-rendering: pixelated;
+  vertical-align: top;
+}
+/* plank backing: fills behind the sign and the cards */
+.gt-stand::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * 9); right: calc(var(--u) * 9);
+  top: calc(var(--u) * 12); bottom: calc(var(--u) * 7);
+  background: url("../assets/farmstand/planks-tile.png") 0 0 / calc(var(--u) * 52) calc(var(--u) * 12) repeat;
+  z-index: 0;
+}
+/* the two posts */
+.gt-stand::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: calc(var(--u) * 14); bottom: 0;
+  background:
+    url("../assets/farmstand/post-tile.png") left calc(var(--u) * 3) top 0 / calc(var(--u) * 6) var(--u) repeat-y,
+    url("../assets/farmstand/post-tile.png") right calc(var(--u) * 3) top 0 / calc(var(--u) * 6) var(--u) repeat-y;
+  z-index: 1;
+  pointer-events: none;
+}
+.gt-stand__canopy {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: calc(var(--u) * 23);
+  padding: 0 calc(var(--u) * 11);
+  box-sizing: border-box;
+  background: url("../assets/farmstand/canopy-tile.png") 0 0 / calc(var(--u) * 10) 100% repeat-x;
+  background-origin: content-box;
+  background-clip: content-box;
+  z-index: 3;
+}
+.gt-stand__canopy::before,
+.gt-stand__canopy::after {
+  content: ""; position: absolute; top: 0;
+  width: calc(var(--u) * 11); height: 100%;
+  background-size: 100% 100%;
+}
+.gt-stand__canopy::before { left: 0;  background-image: url("../assets/farmstand/canopy-left.png"); }
+.gt-stand__canopy::after  { right: 0; background-image: url("../assets/farmstand/canopy-right.png"); }
+
+.gt-stand__shelf {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--u) * 7);
+  box-sizing: border-box;
+  border-left: var(--u) solid var(--gt-dirt);
+  border-right: var(--u) solid var(--gt-dirt);
+  background: url("../assets/farmstand/shelf-tile.png") 0 0 / var(--u) 100% repeat-x;
+  z-index: 2;
+}
+
+/* hanging sign: 9-slice frame, hard drop shadow, hook + eyelet hangers */
+.gt-stand__sign {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 4);
+  border-style: solid;
+  border-width: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 4);
+  border-image: url("../assets/farmstand/sign-frame.png") 3 3 4 3 fill / calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 4);
+  box-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #8a6142;
+  font: calc(var(--u) * 8) / calc(var(--u) * 8) "Silkscreen", monospace;
+  color: var(--gt-basil);
+  white-space: nowrap;
+  -webkit-font-smoothing: none;
+}
+.gt-stand__sign::before,
+.gt-stand__sign::after {
+  content: ""; position: absolute;
+  top: calc(var(--u) * -10);
+  width: calc(var(--u) * 3); height: calc(var(--u) * 8);
+  background: url("../assets/farmstand/sign-hanger.png") 0 0 / 100% 100%;
+}
+.gt-stand__sign::before { left: var(--u); }
+.gt-stand__sign::after  { right: var(--u); }
+
+.gt-stand__grid {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--gt-cols), calc(var(--u) * 56));
+  gap: calc(var(--u) * 4);
+  align-self: stretch;
+  justify-content: center;
+}
+
+/* ---------------- Crop card ---------------- */
+.gt-card {
+  --u: calc(var(--gt-s) * 1px);
+  position: relative;
+  width: calc(var(--u) * 56); height: calc(var(--u) * 46);
+  box-sizing: border-box;
+  appearance: none; margin: 0;
+  padding: calc(var(--u) * 3) 0 0;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--gt-card);
+  border: var(--u) solid var(--gt-card-edge);
+  clip-path: polygon(var(--u) 0, calc(100% - var(--u)) 0, 100% var(--u), 100% calc(100% - var(--u)),
+                     calc(100% - var(--u)) 100%, var(--u) 100%, 0 calc(100% - var(--u)), 0 var(--u));
+  cursor: pointer;
+  font: 600 calc(var(--u) * 5.5) / 1.1 var(--gt-label-font);
+  color: var(--gt-dirt);
+  text-align: center;
+  user-select: none;
+}
+.gt-card img { width: calc(var(--u) * 32); height: calc(var(--u) * 32); image-rendering: pixelated; }
+.gt-card span { margin-top: calc(var(--u) * 1.5); }
+.gt-card:hover, .gt-card:focus-visible { background: #fbf8ec; outline: none; }
+.gt-card.is-picked { background: var(--gt-picked); border-color: var(--gt-thyme); }
+
+/* ---------------- Basket (back + items + front) ---------------- */
+.gt-basket {
+  --b: 4;                                   /* basket pixel scale */
+  --bu: calc(var(--b) * 1px);
+  position: relative;
+  width: calc(var(--bu) * 48); height: calc(var(--bu) * 48);
+}
+.gt-basket img.gt-basket__layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated;
+}
+.gt-basket__back  { z-index: 0; }
+.gt-basket__front { z-index: 2; }
+.gt-basket__items {
+  position: absolute; z-index: 1;
+  left: calc(var(--bu) * 9); right: calc(var(--bu) * 9);
+  top: calc(var(--bu) * 9); height: calc(var(--bu) * 16);
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start;
+  pointer-events: none;
+}
+.gt-basket__items img {
+  width: calc(var(--bu) * 12); height: calc(var(--bu) * 12);
+  margin: 0 calc(var(--bu) * -1.5) calc(var(--bu) * -6);
+  image-rendering: pixelated;
+  animation: gt-drop .28s steps(4) both;
+}
+@keyframes gt-drop { from { transform: translateY(calc(var(--bu) * -8)); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------------- Experience zinnia ---------------- */
+.gt-zinnia { width: calc(var(--zs, 4) * 32px); height: calc(var(--zs, 4) * 48px); image-rendering: pixelated; }
