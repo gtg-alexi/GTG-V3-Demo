@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sprout, MapPin, Calendar, ShoppingCart, Droplets, Bug, Flower2 } from "lucide-react";
-import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
+import gtgLogo from "@assets/GTG_Text_Logo_transparent.png";
 import gtgRunner from "@assets/GTG_website_runner_1771974265276.png";
 import leafIcon from "@assets/leafgt1_1771974265276.png";
 import leafIconGreen from "@assets/leafgt2_1771974265277.png";
@@ -62,23 +62,25 @@ export default function Home() {
 
       <section className="relative flex flex-col items-center justify-center text-center px-6 py-[100px] w-full bg-card">
         <div className="relative z-10 max-w-3xl mx-auto">
-          <div className="mb-6">
-            <img
-              src={gtgLogo}
-              alt="Green Thumb Gardening"
-              className="w-1/2 object-contain mx-auto"
-              data-testid="img-logo-hero"
-            />
-          </div>
+          <div className="w-fit max-w-full mx-auto">
+            <div className="mb-6">
+              <img
+                src={gtgLogo}
+                alt="Green Thumb Gardening"
+                className="w-0 min-w-full h-auto object-contain mx-auto"
+                data-testid="img-logo-hero"
+              />
+            </div>
 
-          <h1
-            className="text-5xl md:text-6xl font-bold mb-6 leading-tight"
-            style={{ fontFamily: "Candara, Georgia, serif", color: "hsl(var(--foreground))" }}
-            data-testid="text-hero-headline"
-          >
-            Grow Your Perfect{" "}
-            <span style={{ color: "hsl(var(--primary))" }}>Garden</span>
-          </h1>
+            <h1
+              className="text-5xl md:text-6xl font-bold mb-6 leading-tight"
+              style={{ fontFamily: "Candara, Georgia, serif", color: "hsl(var(--foreground))" }}
+              data-testid="text-hero-headline"
+            >
+              Grow Your Perfect{" "}
+              <span style={{ color: "hsl(var(--primary))" }}>Garden</span>
+            </h1>
+          </div>
 
           <p
             className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed"
