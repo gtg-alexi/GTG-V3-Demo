@@ -15,6 +15,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { householdSizeSchema } from "@shared/garden-request";
 import { ProducePicker } from "@/components/garden-planner/produce-picker";
 import "@/components/garden-planner/garden-planner.css";
+import { startLiveDemo, startSampleDemo } from "@/demo/store";
 
 const formSchema = z.object({
   location: z.string().trim().min(2, "Please enter your city and state"),
@@ -214,7 +215,8 @@ export default function GardenForm() {
       clearInterval(interval);
       localStorage.setItem("gardenPlan", JSON.stringify(result.plan));
       localStorage.setItem("gardenFormData", JSON.stringify({ ...requestData, existingTools: ownedDescription }));
-      setLocation("/results");
+      startLiveDemo(result.plan, { ...requestData, ownedTools });
+      setLocation("/demo/preview");
     } catch (error) {
       clearInterval(interval);
       setIsGenerating(false);
@@ -238,7 +240,12 @@ export default function GardenForm() {
     <div className="gt-planner-page min-h-[100dvh] bg-background flex flex-col">
       <header className="w-full px-5 sm:px-8 py-3 flex items-center justify-between border-b border-border bg-card">
         <button onClick={() => setLocation("/")} aria-label="Return to Green Thumb Gardening home" data-testid="button-logo-back"><img src={gtgLogo} alt="Green Thumb Gardening" className="h-10 object-contain" /></button>
-        <span className="text-xs sm:text-sm text-muted-foreground font-semibold">A garden, one good choice at a time <span className="hidden sm:inline">· Step {currentStep} of 6</span></span>
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline text-sm text-muted-foreground font-semibold">A garden, one good choice at a time · Step {currentStep} of 6</span>
+          <Button type="button" variant="outline" size="sm" onClick={() => { startSampleDemo(); setLocation("/demo/preview"); }} data-testid="button-skip-to-sample">
+            Skip to a sample plan <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        </div>
       </header>
       <main className="flex-1 flex flex-col items-center px-4 sm:px-6 py-7 sm:py-10">
         <div className={`gt-form-shell w-full ${currentStep === 4 ? "gt-form-wide" : "max-w-2xl"}`}>

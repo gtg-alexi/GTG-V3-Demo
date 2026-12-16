@@ -5,6 +5,7 @@ import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import gtgRunner from "@assets/GTG_website_runner_1771974265276.png";
 import leafIcon from "@assets/leafgt1_1771974265276.png";
 import leafIconGreen from "@assets/leafgt2_1771974265277.png";
+import { startSampleDemo } from "@/demo/store";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -95,20 +96,32 @@ export default function Home() {
               data-testid="button-get-started-hero"
             >
               <Sprout className="w-5 h-5 mr-2" />
-              Create My Garden Plan
+              Build My Garden Plan
             </Button>
             <Button
               size="lg"
               variant="outline"
               onClick={() => {
-                document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+                startSampleDemo();
+                setLocation("/demo/preview");
               }}
               className="text-base px-8 flex-1"
-              data-testid="button-learn-more"
+              data-testid="button-skip-to-sample"
             >
-              How It Works
+              Skip to a Sample Plan
             </Button>
           </div>
+          <p className="text-sm text-muted-foreground mt-4">
+            Answer six quick questions for a plan made for you, or jump straight to Sarah&apos;s sample garden in Providence, RI.{" "}
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}
+              data-testid="button-learn-more"
+            >
+              How it works
+            </button>
+          </p>
         </div>
       </section>
 

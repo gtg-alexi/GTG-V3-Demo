@@ -7,6 +7,9 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import GardenForm from "@/pages/garden-form";
 import GardenResults from "@/pages/garden-results";
+import DemoPreview from "@/pages/demo-preview";
+import DemoPlan from "@/pages/demo-plan";
+import DemoApp from "@/pages/demo-app";
 
 function Router() {
   return (
@@ -14,6 +17,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/plan" component={GardenForm} />
       <Route path="/results" component={GardenResults} />
+      <Route path="/demo/preview" component={DemoPreview} />
+      <Route path="/demo/plan" component={DemoPlan} />
+      <Route path="/demo/app" component={DemoApp} />
       <Route component={NotFound} />
     </Switch>
   );
