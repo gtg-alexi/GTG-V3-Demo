@@ -46,14 +46,15 @@ interface IntakeAnswers {
 }
 
 export function startLiveDemo(plan: GardenPlan, answers: IntakeAnswers) {
-  const hours = answers.timeAvailable;
+  // Brand rule: no em dashes anywhere in the demo, including AI written text.
+  plan = JSON.parse(JSON.stringify(plan).replace(/\s*\u2014\s*/g, ", "));
   const profile: DemoProfile = {
     firstName: "",
     location: answers.location,
     zone: "",
     space: `${Number(answers.gardenSpace).toLocaleString()} sq ft of growing space`,
     budget: Number(answers.budget),
-    hoursPerWeek: `${hours} ${hours === "1" ? "hour" : "hours"} a week`,
+    hoursPerWeek: answers.timeAvailable,
     experience: answers.experienceLevel.replace(/^\w/, (c) => c.toUpperCase()),
     ownedTools: answers.ownedTools,
   };

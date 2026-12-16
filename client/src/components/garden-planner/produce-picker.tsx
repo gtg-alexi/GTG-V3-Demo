@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import "./garden-planner.css";
 
 type ProduceItem = { name: string; kind: string; color: string };
@@ -56,7 +56,60 @@ const extras: Stand[] = [
 
 const assetRoot = "/green-thumb-sprites/assets";
 const cropUrl = (kind: string) => `${assetRoot}/crops/svg/${kind}.svg`;
-const allProduce = [...vegetableStands, ...extras].flatMap((stand) => stand.items);
+const allStands = [...vegetableStands, ...extras];
+const allProduce = allStands.flatMap((stand) => stand.items);
+const PHONE_QUERY = "(max-width: 720px)";
+
+function usePhoneLayout() {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches);
+  useEffect(() => {
+    const mql = window.matchMedia(PHONE_QUERY);
+    const onChange = () => setPhone(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return phone;
+}
+
+/** Phones: one farmstand at a time, with arrows, dots and swipe. */
+function StandStepper({ selected, onToggle }: { selected: string[]; onToggle: (name: string) => void }) {
+  const [index, setIndex] = useState(0);
+  const touchStart = useRef<number | null>(null);
+  const stand = allStands[index];
+  const go = (next: number) => setIndex(Math.max(0, Math.min(allStands.length - 1, next)));
+  const pickedHere = stand.items.filter((item) => selected.includes(item.name)).length;
+  return (
+    <div className="gt-stand-stepper" aria-roledescription="carousel" aria-label="Farmstands">
+      <div className="gt-stepper-bar">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous farmstand" data-testid="button-stand-prev"><ChevronLeft size={18} /></button>
+        <div className="gt-stepper-status" aria-live="polite">
+          <b>{stand.title}</b>
+          <span>Stand {index + 1} of {allStands.length}{pickedHere ? ` · ${pickedHere} picked` : ""}</span>
+        </div>
+        <button type="button" onClick={() => go(index + 1)} disabled={index === allStands.length - 1} aria-label="Next farmstand" data-testid="button-stand-next"><ChevronRight size={18} /></button>
+      </div>
+      <div
+        className="gt-stepper-stage"
+        onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
+        onTouchEnd={(event) => {
+          if (touchStart.current === null) return;
+          const delta = event.changedTouches[0].clientX - touchStart.current;
+          touchStart.current = null;
+          if (Math.abs(delta) > 50) go(index + (delta < 0 ? 1 : -1));
+        }}
+      >
+        <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={onToggle} />
+      </div>
+      <div className="gt-stepper-dots" role="group" aria-label="Jump to a farmstand">
+        {allStands.map((item, dot) => (
+          <button type="button" key={item.kind} className={dot === index ? "active" : item.items.some((produce) => selected.includes(produce.name)) ? "picked" : ""} onClick={() => go(dot)} aria-label={`${item.title}, stand ${dot + 1}`} aria-current={dot === index ? "true" : undefined} />
+        ))}
+      </div>
+      {index < allStands.length - 1 && <button type="button" className="gt-stepper-next" onClick={() => go(index + 1)}>Next stand: {allStands[index + 1].title} <ChevronRight size={16} /></button>}
+    </div>
+  );
+}
 const knownProduceNames = new Set(allProduce.map((item) => item.name));
 
 function ProduceArt({ item }: { item: ProduceItem }) {
@@ -108,6 +161,7 @@ function StandPanel({ stand, selected, onToggle }: { stand: Stand; selected: str
 export function ProducePicker({ selected, onChange }: { selected: string[]; onChange: (plants: string[]) => void }) {
   const toggle = (name: string) => onChange(selected.includes(name) ? selected.filter((plant) => plant !== name) : [...selected, name]);
   const remove = (name: string) => onChange(selected.filter((plant) => plant !== name));
+  const phone = usePhoneLayout();
 
   return (
     <div className="gt-market">
@@ -116,10 +170,10 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
         <p>Tap a crop or drag it to the basket. Focus a little pixel crop to see its name.</p>
       </div>
       <div className="gt-market-layout">
-        <div className="gt-market-stalls gt-market-stalls-left" aria-label="Bulb, root, tuber, stem, herb and fruit stands">
+        {!phone && <div className="gt-market-stalls gt-market-stalls-left" aria-label="Bulb, root, tuber, stem, herb and fruit stands">
           {vegetableStands.slice(0, 4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
           {extras.slice(0, 2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-        </div>
+        </div>}
         <aside className="gt-basket-wrap">
           <div
             className={`gt-basket ${selected.length ? "has-produce" : ""}`}
@@ -153,10 +207,10 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
           </div>
           <p className="gt-selection-note">{selected.length ? `${selected.length} kind${selected.length === 1 ? "" : "s"} of good things to grow.` : "Choose one or more crops to get started."}</p>
         </aside>
-        <div className="gt-market-stalls gt-market-stalls-right" aria-label="Leafy, flower, fruit vegetable and pollinator stands">
+        {phone ? <div className="gt-market-stalls-phone"><StandStepper selected={selected} onToggle={toggle} /></div> : <div className="gt-market-stalls gt-market-stalls-right" aria-label="Leafy, flower, fruit vegetable and pollinator stands">
           {vegetableStands.slice(4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
           {extras.slice(2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-        </div>
+        </div>}
       </div>
     </div>
   );

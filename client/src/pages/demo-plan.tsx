@@ -27,6 +27,7 @@ export default function DemoPlan() {
   const { plan, profile, sources } = useMemo(loadDemoState, []);
   const crops = useMemo(() => cropsForPlan(plan.recommendedPlants.map((p) => p.name)), [plan]);
   const [active, setActive] = useState<DemoStepId>("plan");
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const total = plan.shoppingList.reduce((sum, item) => sum + (Number(item.estimatedCost) || 0), 0);
 
   // Keep the pinned header in step with the section in view.
@@ -66,7 +67,10 @@ export default function DemoPlan() {
             <div className="flex flex-col gap-5 min-w-0">
               <div className="gt-card p-5 sm:p-6">
                 <h2 className="gt-title text-xl font-bold mb-2">Plan summary</h2>
-                <p className="leading-relaxed" data-testid="text-plan-summary">{plan.gardenOverview.summary}</p>
+                <p id="plan-summary-text" className="gt-summary-clamp leading-relaxed" data-expanded={summaryOpen} data-testid="text-plan-summary">{plan.gardenOverview.summary}</p>
+                <button type="button" className="gt-summary-toggle sm:hidden" aria-expanded={summaryOpen} aria-controls="plan-summary-text" onClick={() => setSummaryOpen((open) => !open)} data-testid="button-summary-toggle">
+                  {summaryOpen ? "Show less" : "Read more"}
+                </button>
                 {sources.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-border">
                     <p className="text-xs font-semibold text-muted-foreground mb-2">Planting dates and spacing follow:</p>

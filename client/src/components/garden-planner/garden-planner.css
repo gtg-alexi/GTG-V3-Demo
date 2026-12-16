@@ -118,11 +118,10 @@
 .bed-medium .gt-bed-plant { scale:1.35; }
 .bed-large .gt-bed-plant { scale:1.65; }
 .gt-bed-large .gt-bed-plant.plant-c { left:65%; }
-.gt-bed-inline-input { position:absolute; z-index:3; left:50%; bottom:26px; width:88px; height:30px; transform:translateX(-50%); padding:.25rem .35rem; border:1px solid #c7b393; border-radius:5px; background:#fff8e8; color:#3d5b45; box-shadow:0 1px 3px rgba(47,61,40,.16); text-align:center; font-size:.68rem; font-weight:800; }
+.gt-bed-inline-input { position:absolute; z-index:3; left:50%; bottom:26px; width:50% !important; min-width:72px; height:30px; transform:translateX(-50%); padding:.25rem .35rem; border:1px solid #c7b393; border-radius:5px; background:#fff8e8; color:#3d5b45; box-shadow:0 1px 3px rgba(47,61,40,.16); text-align:center; font-size:.68rem; font-weight:800; }
 .gt-bed-inline-input::placeholder { color:#8c7b60; opacity:1; }
 .gt-bed-title { display:block; color:#3b5d45; font-size:.79rem; font-weight:800; }
 .gt-bed-range { display:block; margin-top:.12rem; color:#967147; font-size:.65rem; font-weight:800; }
-.gt-bed-example { display:block; min-height:2em; margin-top:.32rem; color:#71806d; font-size:.58rem; line-height:1.4; }
 .gt-bed-label-button { width:100%; border:0; background:transparent; cursor:pointer; }
 .gt-bed-label-button:focus-visible { outline:2px solid #a36846; outline-offset:2px; border-radius:4px; }
 .gt-coming-soon { display:flex; align-items:center; gap:.65rem; margin-top:.8rem; padding:.7rem .8rem; border:1px dashed #bdc8ac; border-radius:8px; background:#f3f2e7; color:#76826c; }
@@ -136,8 +135,8 @@
 .gt-slider-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
 .gt-slider-value { flex:none; padding:.5rem .75rem; border-radius:999px; background:#e2ead6; color:#4d744f; font-size:.77rem; font-weight:800; }
 .gt-range { display:block; width:100%; height:28px; margin:.55rem 0; appearance:none; background:transparent; cursor:pointer; }
-.gt-range::-webkit-slider-runnable-track { height:7px; border:1px solid #d6ddc9; border-radius:99px; background:linear-gradient(90deg,#79976c,#bec887); }
-.gt-range::-moz-range-track { height:7px; border:1px solid #d6ddc9; border-radius:99px; background:linear-gradient(90deg,#79976c,#bec887); }
+.gt-range::-webkit-slider-runnable-track { height:7px; border:1px solid #d6ddc9; border-radius:99px; background:linear-gradient(90deg,#d6dfbe,#a9bd7d,#6f9a60); }
+.gt-range::-moz-range-track { height:7px; border:1px solid #d6ddc9; border-radius:99px; background:linear-gradient(90deg,#d6dfbe,#a9bd7d,#6f9a60); }
 .gt-range::-webkit-slider-thumb { width:23px; height:23px; margin-top:-9px; appearance:none; border:4px solid #fff8e6; border-radius:50%; background:#4d7951; box-shadow:0 0 0 2px #557c56; }
 .gt-range::-moz-range-thumb { width:15px; height:15px; border:4px solid #fff8e6; border-radius:50%; background:#4d7951; box-shadow:0 0 0 2px #557c56; }
 .gt-range:focus-visible { outline:2px solid #a36846; outline-offset:4px; border-radius:8px; }
@@ -147,9 +146,7 @@
 .gt-growth-step { color:#9a704e; font-size:.57rem; font-weight:900; letter-spacing:.12em; }
 .gt-growth-copy h2 { margin:.28rem 0; color:#3e6248; font-size:1.2rem; font-weight:800; }
 .gt-growth-copy p { margin:0; color:#72816c; font-size:.72rem; line-height:1.45; }
-.gt-growth-art { width:80px; height:120px; flex:none; object-fit:contain; image-rendering:pixelated; }
-.gt-experience-range::-webkit-slider-runnable-track { background:linear-gradient(90deg,#d6dfbe,#a9bd7d,#6f9a60); }
-.gt-experience-range::-moz-range-track { background:linear-gradient(90deg,#d6dfbe,#a9bd7d,#6f9a60); }
+.gt-growth-art { width:80px; height:120px; flex:none; margin:.35rem 0; object-fit:contain; object-position:center bottom; image-rendering:pixelated; }
 .gt-experience-labels { display:flex; justify-content:space-between; margin-top:-.2rem; }
 .gt-experience-labels button { width:25px; height:25px; border:1px solid transparent; border-radius:50%; background:#edf0e1; color:#74816d; cursor:pointer; font-size:.64rem; font-weight:800; }
 .gt-experience-labels button.active { border-color:#5f825b; background:#4f7953; color:#fff8e8; }
@@ -193,3 +190,24 @@
   .gt-step-chip { padding:.25rem; }
 }
 @media(prefers-reduced-motion:reduce) { .gt-produce-button,.gt-bed-choice,.gt-form-shell,.gt-step-chip,.gt-budget-preset { transition:none; } .gt-produce-button:hover,.gt-bed-choice:hover { transform:none; } }
+.gt-time-toggle { display:inline-flex; gap:.25rem; padding:.25rem; border:1px solid #d6ddc9; border-radius:999px; background:#eef1e4; }
+.gt-time-toggle button { padding:.4rem 1rem; border:0; border-radius:999px; background:transparent; color:#5f7a5c; cursor:pointer; font-size:.72rem; font-weight:800; transition:background .15s ease,color .15s ease; }
+.gt-time-toggle button.active { background:#426f50; color:#fff8e8; }
+.gt-time-toggle button:focus-visible { outline:2px solid #a36846; outline-offset:2px; }
+/* Phones: one farmstand at a time. */
+.gt-market-stalls-phone { grid-column:1; grid-row:2; min-width:0; }
+.gt-stand-stepper { display:flex; flex-direction:column; gap:.6rem; }
+.gt-stepper-bar { display:flex; align-items:center; gap:.5rem; }
+.gt-stepper-bar>button { display:grid; place-items:center; width:40px; height:40px; flex:none; border:1px solid #d4ddc5; border-radius:50%; background:#eff1e5; color:#426f50; cursor:pointer; }
+.gt-stepper-bar>button:disabled { opacity:.35; cursor:default; }
+.gt-stepper-status { display:flex; flex:1; flex-direction:column; align-items:center; text-align:center; }
+.gt-stepper-status b { color:#304f41; font-size:.85rem; }
+.gt-stepper-status span { color:#7d8a74; font-size:.65rem; font-weight:700; }
+.gt-stepper-stage { max-width:340px; width:100%; margin:0 auto; touch-action:pan-y; }
+.gt-stepper-stage .gt-stand .gt-produce-button { min-height:84px; font-size:.6rem; }
+.gt-stepper-stage .gt-stand .gt-stand-sign { font-size:9px; }
+.gt-stepper-dots { display:flex; justify-content:center; gap:.4rem; flex-wrap:wrap; }
+.gt-stepper-dots button { width:10px; height:10px; padding:0; border:0; border-radius:50%; background:#d7dccb; cursor:pointer; }
+.gt-stepper-dots button.picked { background:#a9c09b; }
+.gt-stepper-dots button.active { width:22px; border-radius:99px; background:#426f50; }
+.gt-stepper-next { display:inline-flex; align-self:center; align-items:center; gap:.3rem; padding:.5rem .9rem; border:1px solid #d4ddc5; border-radius:999px; background:#eff1e5; color:#426f50; cursor:pointer; font-size:.72rem; font-weight:800; }

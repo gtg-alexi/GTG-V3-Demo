@@ -23,9 +23,15 @@ const GENERAL_TASKS: Task[] = [
   { id: "mulch", title: "Top up the straw mulch", why: "Mulch holds moisture in the soil and keeps weeds from sprouting." },
 ];
 
+const DAILY_TASKS: Task[] = [
+  { id: "daily-soil", title: "Check the soil with a finger", why: "If the top inch is dry, it's time to water. A 10 second check each day keeps roots from drying out." },
+  { id: "daily-leaves", title: "Look under a few leaves for pests", why: "Catching pests the day they show up means you can pick them off by hand before they spread." },
+  { id: "daily-pick", title: "Pick anything that's ready", why: "Harvesting often tells plants to keep producing, and nothing goes to waste." },
+];
+
 function weeklyTasks(crops: Crop[]): Task[] {
   const fromCrops = crops.map((crop) => CROP_TASKS[crop.id]).filter(Boolean);
-  return [GENERAL_TASKS[0], ...fromCrops.slice(0, 3), ...GENERAL_TASKS.slice(1)].slice(0, 5);
+  return [GENERAL_TASKS[0], ...fromCrops.slice(0, 2), GENERAL_TASKS[1]].slice(0, 4);
 }
 
 const MOOD_TEXT: Record<Mood, string> = {
@@ -51,8 +57,9 @@ export default function DemoApp() {
   const [, setLocation] = useLocation();
   const { plan, profile } = useMemo(loadDemoState, []);
   const crops = useMemo(() => cropsForPlan(plan.recommendedPlants.map((p) => p.name)), [plan]);
-  const tasks = useMemo(() => weeklyTasks(crops), [crops]);
-  const [done, setDone] = useState<string[]>(() => readJSON<string[]>(TASKS_KEY, tasks.slice(0, 2).map((t) => t.id)));
+  const weekly = useMemo(() => weeklyTasks(crops), [crops]);
+  const tasks = useMemo(() => [...DAILY_TASKS, ...weekly], [weekly]);
+  const [done, setDone] = useState<string[]>(() => readJSON<string[]>(TASKS_KEY, [DAILY_TASKS[0].id, ...weekly.slice(0, 2).map((t) => t.id)]));
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const [cheer, setCheer] = useState(0);
 
@@ -66,7 +73,7 @@ export default function DemoApp() {
   const mood = moodFor(doneCount, tasks.length);
   const buddyName = "Pip";
   const greeting = `${greetingFor(new Date())}${profile.firstName ? `, ${profile.firstName}` : ""}`;
-  const summary = `${buddyName} ${MOOD_TEXT[mood]}; ${doneCount} of ${tasks.length} tasks done this week.`;
+  const summary = `${buddyName} ${MOOD_TEXT[mood]}; ${doneCount} of ${tasks.length} tasks done.`;
 
   const toggle = (id: string) => {
     const completing = !done.includes(id);
@@ -111,6 +118,7 @@ export default function DemoApp() {
               <div className="gt-sign-ropes"><span /><span /></div>
               <div className="gt-sign-board" data-testid="text-greeting">{greeting}</div>
             </div>
+            <img className="gt-sun" src="/garden-buddy/sun.png" alt="" aria-hidden="true" />
             <div className="gt-buddy-wrap">
               <GardenBuddy mood={mood} cheer={cheer} crops={crops} label={summary} />
             </div>
@@ -120,7 +128,7 @@ export default function DemoApp() {
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="tasks-title" className="gt-title text-xl font-bold flex items-center gap-3">
                 <span className="gt-mini-buddy xl:hidden" aria-hidden="true"><GardenBuddy mood={mood} cheer={cheer} crops={crops} label="" /></span>
-                This week
+                Your checklist
               </h2>
               <span className="text-sm text-muted-foreground" data-testid="text-task-count">{doneCount} of {tasks.length} done</span>
             </div>
@@ -128,31 +136,40 @@ export default function DemoApp() {
             <p className="text-sm" aria-live="polite" data-testid="text-buddy-mood">
               <strong>{buddyName}</strong> {MOOD_TEXT[mood]}. {mood === "thriving" ? "Great week!" : "Check off tasks to cheer them up."}
             </p>
-            <ul className="flex flex-col -mx-2">
-              {tasks.map((task) => {
-                const isDone = done.includes(task.id);
-                return (
-                  <li key={task.id}>
-                    <label className="gt-task" data-done={isDone} data-testid={`task-${task.id}`}>
-                      <input type="checkbox" checked={isDone} onChange={() => toggle(task.id)} />
-                      <span className="flex-1">
-                        <span className="gt-task-title text-sm font-semibold block">{task.title}</span>
-                        {openWhy === task.id && <span className="text-xs text-muted-foreground block mt-1">{task.why}</span>}
-                      </span>
-                      <button
-                        type="button"
-                        className="text-xs font-semibold underline underline-offset-2 shrink-0 px-1 min-h-[28px]"
-                        style={{ color: "#4b7f64" }}
-                        aria-expanded={openWhy === task.id}
-                        onClick={(event) => { event.preventDefault(); setOpenWhy((current) => (current === task.id ? null : task.id)); }}
-                      >
-                        Why?
-                      </button>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
+            {([["Today", "Quick daily check-ins, a few minutes each.", DAILY_TASKS], ["This week", "Bigger jobs to fit in any day this week.", weekly]] as const).map(([heading, hint, group]) => (
+              <div key={heading} className="flex flex-col gap-1" data-testid={`task-group-${heading.toLowerCase().replace(/\s+/g, "-")}`}>
+                <div className="flex items-baseline justify-between gap-2 pt-1">
+                  <h3 className="gt-task-group">{heading}</h3>
+                  <span className="text-xs text-muted-foreground">{group.filter((task) => done.includes(task.id)).length} of {group.length}</span>
+                </div>
+                <p className="text-xs text-muted-foreground -mt-0.5">{hint}</p>
+                <ul className="flex flex-col -mx-2">
+                  {group.map((task) => {
+                    const isDone = done.includes(task.id);
+                    return (
+                      <li key={task.id}>
+                        <label className="gt-task" data-done={isDone} data-testid={`task-${task.id}`}>
+                          <input type="checkbox" checked={isDone} onChange={() => toggle(task.id)} />
+                          <span className="flex-1">
+                            <span className="gt-task-title text-sm font-semibold block">{task.title}</span>
+                            {openWhy === task.id && <span className="text-xs text-muted-foreground block mt-1">{task.why}</span>}
+                          </span>
+                          <button
+                            type="button"
+                            className="text-xs font-semibold underline underline-offset-2 shrink-0 px-1 min-h-[28px]"
+                            style={{ color: "#4b7f64" }}
+                            aria-expanded={openWhy === task.id}
+                            onClick={(event) => { event.preventDefault(); setOpenWhy((current) => (current === task.id ? null : task.id)); }}
+                          >
+                            Why?
+                          </button>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </section>
         </div>
 

@@ -57,11 +57,11 @@ export function PlantingCalendar({ calendar, crops }: { calendar: CalendarMonth[
             <div className="gt-cal-grid" style={{ gridTemplateColumns: `110px repeat(${shown.length}, minmax(56px, 1fr))` }} role="table" aria-label="Planting calendar by crop">
               <div role="columnheader" />
               {shown.map((month) => (
-                <div key={month} role="columnheader" className="text-xs font-bold text-muted-foreground">{MONTHS[month].slice(0, 3)}</div>
+                <div key={month} role="columnheader" className="gt-cal-head text-xs font-bold text-muted-foreground">{MONTHS[month].slice(0, 3)}</div>
               ))}
               {rows.map((crop) => (
                 <div key={crop.id} role="row" className="contents">
-                  <div role="rowheader" className="flex items-center gap-2 text-sm font-semibold">
+                  <div role="rowheader" className="gt-cal-rowhead flex items-center gap-2 text-sm font-semibold">
                     <img src={crop.sprite} alt="" className="gt-sprite w-6 h-6" /> {crop.label}
                   </div>
                   {shown.map((month) => {
@@ -73,11 +73,12 @@ export function PlantingCalendar({ calendar, crops }: { calendar: CalendarMonth[
                       <div
                         key={month}
                         role="cell"
-                        className="gt-cal-cell"
-                        style={{ background, color: actions.length === 1 && actions[0] === "transplant" ? "#fff" : undefined }}
+                        className="gt-cal-slot"
                         title={actions.length ? `${crop.label}: ${actions.map((a) => LABELS[a].toLowerCase()).join(" and ")} in ${MONTHS[month]}` : undefined}
                         aria-label={actions.length ? `${MONTHS[month]}: ${actions.map((a) => LABELS[a]).join(", ")}` : `${MONTHS[month]}: nothing`}
-                      />
+                      >
+                        <span className="gt-cal-cell" style={{ background }} />
+                      </div>
                     );
                   })}
                 </div>

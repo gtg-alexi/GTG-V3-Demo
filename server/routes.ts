@@ -41,7 +41,7 @@ export async function registerRoutes(
 **Available Garden Space:** ${gardenSpace} square feet
 **Household Size:** ${householdSize === "10+" ? "10 or more" : householdSize} people. Tailor crop quantities and harvest expectations to this household while respecting available space, time, and budget. Be honest if the garden can only supplement their needs.
 **Budget:** $${budget}
-**Time Available Per Week:** ${timeAvailable}
+**Time Available:** ${timeAvailable}
 **Produce Preferences:** ${producePreferences}
 **Experience Level:** ${experienceLevel}
 **Existing Tools/Setup:** ${existingTools || "None specified"}
@@ -49,7 +49,7 @@ export async function registerRoutes(
 
 ${gardenResourceInstructions(budget, ownedTools)}
 
-Please provide a detailed, well-structured garden plan in the following JSON format. Be specific and practical for their location and experience level. Bias toward heirloom, organic, and specialty crops if the budget allows:
+Please provide a detailed, well-structured garden plan in the following JSON format. Be specific and practical for their location and experience level. Never use em dashes in any text; use commas, colons or separate sentences instead. Bias toward heirloom, organic, and specialty crops if the budget allows:
 
 {
   "gardenOverview": {
