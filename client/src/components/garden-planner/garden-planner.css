@@ -194,16 +194,20 @@
 .gt-time-toggle button { padding:.4rem 1rem; border:0; border-radius:999px; background:transparent; color:#5f7a5c; cursor:pointer; font-size:.72rem; font-weight:800; transition:background .15s ease,color .15s ease; }
 .gt-time-toggle button.active { background:#426f50; color:#fff8e8; }
 .gt-time-toggle button:focus-visible { outline:2px solid #a36846; outline-offset:2px; }
-/* Phones: one farmstand at a time. */
-.gt-market-stalls-phone { grid-column:1; grid-row:2; min-width:0; }
-.gt-stand-stepper { display:flex; flex-direction:column; gap:.6rem; }
+/* Farmstand carousel: 3 stands per view on desktop, 1 on phones. Basket pinned on the right. */
+.gt-market-layout-carousel { grid-template-columns:minmax(0,1fr) 200px; gap:1rem; }
+.gt-market-stalls-carousel { grid-column:1; grid-row:1; min-width:0; }
+.gt-market-layout-carousel .gt-basket-wrap { grid-column:2; grid-row:1; }
+.gt-stand-stepper { display:flex; flex-direction:column; gap:.7rem; }
 .gt-stepper-bar { display:flex; align-items:center; gap:.5rem; }
 .gt-stepper-bar>button { display:grid; place-items:center; width:40px; height:40px; flex:none; border:1px solid #d4ddc5; border-radius:50%; background:#eff1e5; color:#426f50; cursor:pointer; }
+.gt-stepper-bar>button:not(:disabled):hover { background:#dce8d3; }
 .gt-stepper-bar>button:disabled { opacity:.35; cursor:default; }
 .gt-stepper-status { display:flex; flex:1; flex-direction:column; align-items:center; text-align:center; }
 .gt-stepper-status b { color:#304f41; font-size:.85rem; }
 .gt-stepper-status span { color:#7d8a74; font-size:.65rem; font-weight:700; }
-.gt-stepper-stage { max-width:340px; width:100%; margin:0 auto; touch-action:pan-y; }
+.gt-stepper-stage { display:grid; grid-template-columns:repeat(auto-fit,calc((100% - (var(--gt-per-view) - 1) * .8rem) / var(--gt-per-view))); justify-content:center; gap:.8rem; align-items:start; width:100%; margin:0 auto; touch-action:pan-y; }
+.gt-stand-stepper.is-single .gt-stepper-stage { max-width:340px; }
 .gt-stepper-stage .gt-stand .gt-produce-button { min-height:84px; font-size:.6rem; }
 .gt-stepper-stage .gt-stand .gt-stand-sign { font-size:9px; }
 .gt-stepper-dots { display:flex; justify-content:center; gap:.4rem; flex-wrap:wrap; }
@@ -211,3 +215,8 @@
 .gt-stepper-dots button.picked { background:#a9c09b; }
 .gt-stepper-dots button.active { width:22px; border-radius:99px; background:#426f50; }
 .gt-stepper-next { display:inline-flex; align-self:center; align-items:center; gap:.3rem; padding:.5rem .9rem; border:1px solid #d4ddc5; border-radius:999px; background:#eff1e5; color:#426f50; cursor:pointer; font-size:.72rem; font-weight:800; }
+@media(max-width:720px) {
+  .gt-market-layout-carousel { grid-template-columns:1fr; }
+  .gt-market-stalls-carousel { grid-row:2; }
+  .gt-market-layout-carousel .gt-basket-wrap { grid-column:1; grid-row:1; }
+}
