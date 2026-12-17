@@ -11,10 +11,10 @@ const vegetableStands: Stand[] = [
   ] },
   { title: "Root vegetables", kind: "root", items: [
     { name: "Carrots", kind: "carrots", color: "#df8d42" }, { name: "Radishes", kind: "radishes", color: "#cf5376" },
-    { name: "Beets", kind: "beets", color: "#964765" },
+    { name: "Beets", kind: "beets", color: "#964765" }, { name: "Turnips", kind: "turnips", color: "#b67c9b" },
   ] },
   { title: "Tuber vegetables", kind: "tuber", items: [
-    { name: "Potatoes", kind: "potatoes", color: "#dab978" },
+    { name: "Potatoes", kind: "potatoes", color: "#dab978" }, { name: "Sweet potato", kind: "sweet-potato", color: "#c96f43" },
   ] },
   { title: "Stem vegetables", kind: "stem", items: [
     { name: "Celery", kind: "celery", color: "#83a877" }, { name: "Leeks", kind: "leeks", color: "#91a878" },
@@ -22,13 +22,14 @@ const vegetableStands: Stand[] = [
   { title: "Leafy vegetables", kind: "leafy", items: [
     { name: "Lettuce", kind: "lettuce", color: "#a6c98a" }, { name: "Spinach", kind: "spinach", color: "#4e8064" },
     { name: "Kale", kind: "kale", color: "#567b58" }, { name: "Swiss chard", kind: "swiss-chard", color: "#71966c" },
-    { name: "Arugula", kind: "arugula", color: "#91a966" },
+    { name: "Arugula", kind: "arugula", color: "#91a966" }, { name: "Brussels sprouts", kind: "brussels-sprouts", color: "#6c935b" },
   ] },
   { title: "Flower vegetables", kind: "flower", items: [
     { name: "Broccoli", kind: "broccoli", color: "#46795c" }, { name: "Cauliflower", kind: "cauliflower", color: "#d9d6b5" },
   ] },
   { title: "Fruit vegetables", kind: "fruit", items: [
     { name: "Tomatoes", kind: "tomatoes", color: "#c75e50" }, { name: "Peppers", kind: "peppers", color: "#547e60" },
+    { name: "Jalapeño", kind: "jalapeno", color: "#4e7c4c" },
     { name: "Cucumbers", kind: "cucumbers", color: "#609466" }, { name: "Zucchini", kind: "zucchini", color: "#527a58" },
     { name: "Squash", kind: "squash", color: "#dcaa51" }, { name: "Pumpkins", kind: "pumpkins", color: "#d98343" },
     { name: "Eggplant", kind: "eggplant", color: "#79638f" }, { name: "Green beans", kind: "green-beans", color: "#77a052" },
