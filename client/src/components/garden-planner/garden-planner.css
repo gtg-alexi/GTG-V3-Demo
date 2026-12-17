@@ -42,11 +42,6 @@
 .gt-market .gt-produce-button.is-selected { border-color:var(--gt-market-thyme); background:var(--gt-market-picked); }
 .gt-market .gt-produce-art { display:grid; place-items:center; width:32px; height:36px; flex:none; }
 .gt-market .gt-produce-art img { display:block; width:32px; height:32px; object-fit:contain; image-rendering:pixelated; }
-.gt-market .gt-herb-composite { position:relative; width:32px; height:32px; }
-.gt-market .gt-herb-composite img { position:absolute; width:23px; height:23px; }
-.gt-market .gt-herb-composite img:nth-child(1) { left:0; bottom:0; }
-.gt-market .gt-herb-composite img:nth-child(2) { right:0; bottom:0; }
-.gt-market .gt-herb-composite img:nth-child(3) { left:5px; top:0; }
 .gt-market .gt-produce-name { max-width:100%; color:#536451; font-size:inherit; font-weight:700; line-height:1.12; text-align:center; overflow-wrap:anywhere; }
 .gt-market .gt-picked-mark { position:absolute; right:1px; top:1px; display:grid; place-items:center; width:13px; height:13px; border-radius:50%; background:#527855; color:#fff; }
 .gt-market .gt-basket { padding:.8rem .65rem .7rem; border:1px solid #d6c5a4; border-radius:12px; background:#f4ead2; box-shadow:0 5px 0 #dfd0af; text-align:center; }

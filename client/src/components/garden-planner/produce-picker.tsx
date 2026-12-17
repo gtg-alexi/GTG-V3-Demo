@@ -41,7 +41,7 @@ const extras: Stand[] = [
   { title: "Herb patch", kind: "herb", items: [
     { name: "Basil", kind: "basil", color: "#4d8060" }, { name: "Mint", kind: "mint", color: "#78a783" },
     { name: "Rosemary", kind: "rosemary", color: "#658767" }, { name: "Thyme", kind: "thyme", color: "#8b9d63" },
-    { name: "Chives", kind: "chives", color: "#729866" }, { name: "Herbs (mixed)", kind: "herbs", color: "#6f9362" },
+    { name: "Chives", kind: "chives", color: "#729866" },
   ] },
   { title: "Fruit basket", kind: "berry", items: [
     { name: "Strawberries", kind: "strawberries", color: "#d8585c" }, { name: "Blueberries", kind: "blueberries", color: "#586f91" },
@@ -126,15 +126,6 @@ function StandStepper({ selected, onToggle, perView }: { selected: string[]; onT
 const knownProduceNames = new Set(allProduce.map((item) => item.name));
 
 function ProduceArt({ item }: { item: ProduceItem }) {
-  if (item.kind === "herbs") {
-    return (
-      <span aria-hidden="true" className="gt-herb-composite">
-        <img src={cropUrl("basil")} alt="" />
-        <img src={cropUrl("mint")} alt="" />
-        <img src={cropUrl("rosemary")} alt="" />
-      </span>
-    );
-  }
   return <img src={cropUrl(item.kind)} alt="" aria-hidden="true" />;
 }
 
