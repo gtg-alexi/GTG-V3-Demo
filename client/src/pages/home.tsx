@@ -86,7 +86,7 @@ export default function Home() {
             className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed"
             data-testid="text-hero-subheadline"
           >
-            Tell us about your space, budget, and preferences — and our AI assistant will create a
+            Tell us about your space, budget, and preferences, and our AI assistant will create a
             personalized gardening plan complete with planting guides, shopping lists, and care schedules.
           </p>
 
@@ -138,31 +138,31 @@ export default function Home() {
               Everything You Need to Grow
             </h2>
             <p className="text-lg max-w-xl mx-auto" style={{ color: "rgba(238,243,228,0.7)" }}>
-              From seed to harvest — your AI garden advisor has you covered at every step.
+              From seed to harvest, your AI garden advisor has you covered at every step.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {features.map((feature, i) => (
               <div
                 key={i}
-                className="rounded-lg p-6 hover-elevate"
+                className="rounded-lg p-3.5 sm:p-6 hover-elevate"
                 style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(238,243,228,0.12)" }}
                 data-testid={`card-feature-${i}`}
               >
                 <div
-                  className="w-12 h-12 rounded-md flex items-center justify-center mb-4"
+                  className="w-9 h-9 sm:w-12 sm:h-12 rounded-md flex items-center justify-center mb-3 sm:mb-4 [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-6 sm:[&>svg]:h-6"
                   style={{ backgroundColor: "rgba(186,216,158,0.2)", color: "#bad89e" }}
                 >
                   {feature.icon}
                 </div>
                 <h3
-                  className="font-semibold text-base mb-2"
+                  className="font-semibold text-sm sm:text-base mb-1.5 sm:mb-2 leading-snug"
                   style={{ fontFamily: "Candara, Georgia, serif", color: "#eef3e4" }}
                 >
                   {feature.title}
                 </h3>
-                <p className="text-sm leading-relaxed" style={{ color: "rgba(238,243,228,0.65)" }}>
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "rgba(238,243,228,0.65)" }}>
                   {feature.description}
                 </p>
               </div>

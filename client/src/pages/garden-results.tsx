@@ -397,7 +397,7 @@ export default function GardenResults() {
                                 <p className="text-xs text-muted-foreground">{item.quantity}</p>
                               </div>
                               <div className="text-right flex-shrink-0">
-                                <p className="text-sm font-semibold">${item.estimatedCost?.toFixed(0) || "—"}</p>
+                                <p className="text-sm font-semibold">${item.estimatedCost?.toFixed(0) || "0"}</p>
                                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityColors[item.priority] || "bg-secondary text-secondary-foreground"}`}>
                                   {item.priority}
                                 </span>
@@ -487,7 +487,7 @@ export default function GardenResults() {
                         </div>
                       )}
                       {!hasContent && (
-                        <p className="text-xs text-muted-foreground italic">Rest period — minimal activity needed.</p>
+                        <p className="text-xs text-muted-foreground italic">Rest period, minimal activity needed.</p>
                       )}
                     </CardContent>
                   </Card>

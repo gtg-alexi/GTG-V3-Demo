@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import "./garden-planner.css";
 
 type ProduceItem = { name: string; kind: string; color: string };
@@ -56,7 +56,72 @@ const extras: Stand[] = [
 
 const assetRoot = "/green-thumb-sprites/assets";
 const cropUrl = (kind: string) => `${assetRoot}/crops/svg/${kind}.svg`;
-const allProduce = [...vegetableStands, ...extras].flatMap((stand) => stand.items);
+const allStands = [...vegetableStands, ...extras];
+const allProduce = allStands.flatMap((stand) => stand.items);
+const PHONE_QUERY = "(max-width: 720px)";
+
+function usePhoneLayout() {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches);
+  useEffect(() => {
+    const mql = window.matchMedia(PHONE_QUERY);
+    const onChange = () => setPhone(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return phone;
+}
+
+/** A row of farmstands with arrows, dots and swipe: 1 per view on phones, 3 on desktop. */
+function StandStepper({ selected, onToggle, perView }: { selected: string[]; onToggle: (name: string) => void; perView: number }) {
+  // Split the stands into pages as evenly as possible (10 stands, 3 per view: 3, 3, 2, 2).
+  const pageCount = Math.ceil(allStands.length / perView);
+  const pageStarts = Array.from({ length: pageCount }, (_, page) => page * Math.floor(allStands.length / pageCount) + Math.min(page, allStands.length % pageCount));
+  const pageSize = (page: number) => (page + 1 < pageCount ? pageStarts[page + 1] : allStands.length) - pageStarts[page];
+  const [page, setPage] = useState(0);
+  const touchStart = useRef<number | null>(null);
+  useEffect(() => { setPage(0); }, [perView]);
+  const safePage = Math.min(page, pageStarts.length - 1);
+  const start = pageStarts[safePage];
+  const shown = allStands.slice(start, start + pageSize(safePage));
+  const go = (next: number) => setPage(Math.max(0, Math.min(pageStarts.length - 1, next)));
+  const pickedHere = shown.flatMap((stand) => stand.items).filter((item) => selected.includes(item.name)).length;
+  const single = perView === 1;
+  const nextStand = allStands[pageStarts[safePage + 1]];
+  return (
+    <div className={`gt-stand-stepper ${single ? "is-single" : "is-row"}`} aria-roledescription="carousel" aria-label="Farmstands">
+      <div className="gt-stepper-bar">
+        <button type="button" onClick={() => go(safePage - 1)} disabled={safePage === 0} aria-label={single ? "Previous farmstand" : "Previous farmstands"} data-testid="button-stand-prev"><ChevronLeft size={18} /></button>
+        <div className="gt-stepper-status" aria-live="polite">
+          <b>{single ? shown[0].title : shown.map((stand) => stand.title.replace(/ vegetables$/i, "")).join(" · ")}</b>
+          <span>{single ? `Stand ${start + 1} of ${allStands.length}` : `Stands ${start + 1} to ${start + shown.length} of ${allStands.length}`}{pickedHere ? ` · ${pickedHere} picked` : ""}</span>
+        </div>
+        <button type="button" onClick={() => go(safePage + 1)} disabled={safePage === pageStarts.length - 1} aria-label={single ? "Next farmstand" : "Next farmstands"} data-testid="button-stand-next"><ChevronRight size={18} /></button>
+      </div>
+      <div
+        className="gt-stepper-stage"
+        style={{ "--gt-per-view": perView } as CSSProperties}
+        onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
+        onTouchEnd={(event) => {
+          if (touchStart.current === null) return;
+          const delta = event.changedTouches[0].clientX - touchStart.current;
+          touchStart.current = null;
+          if (Math.abs(delta) > 50) go(safePage + (delta < 0 ? 1 : -1));
+        }}
+      >
+        {shown.map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={onToggle} />)}
+      </div>
+      <div className="gt-stepper-dots" role="group" aria-label="Jump to farmstands">
+        {pageStarts.map((pageStart, dot) => {
+          const group = allStands.slice(pageStart, pageStart + pageSize(dot));
+          return <button type="button" key={dot} className={dot === safePage ? "active" : group.some((stand) => stand.items.some((produce) => selected.includes(produce.name))) ? "picked" : ""} onClick={() => go(dot)} aria-label={group.map((stand) => stand.title).join(", ")} aria-current={dot === safePage ? "true" : undefined} />;
+        })}
+      </div>
+      {nextStand && <button type="button" className="gt-stepper-next" onClick={() => go(safePage + 1)}>{single ? `Next stand: ${nextStand.title}` : "More stands"} <ChevronRight size={16} /></button>}
+    </div>
+  );
+}
+
 const knownProduceNames = new Set(allProduce.map((item) => item.name));
 
 function ProduceArt({ item }: { item: ProduceItem }) {
@@ -108,6 +173,7 @@ function StandPanel({ stand, selected, onToggle }: { stand: Stand; selected: str
 export function ProducePicker({ selected, onChange }: { selected: string[]; onChange: (plants: string[]) => void }) {
   const toggle = (name: string) => onChange(selected.includes(name) ? selected.filter((plant) => plant !== name) : [...selected, name]);
   const remove = (name: string) => onChange(selected.filter((plant) => plant !== name));
+  const phone = usePhoneLayout();
 
   return (
     <div className="gt-market">
@@ -115,11 +181,8 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
         <div><p className="gt-kicker">The little garden market</p><h2>Fill your growing basket</h2></div>
         <p>Tap a crop or drag it to the basket. Focus a little pixel crop to see its name.</p>
       </div>
-      <div className="gt-market-layout">
-        <div className="gt-market-stalls gt-market-stalls-left" aria-label="Bulb, root, tuber, stem, herb and fruit stands">
-          {vegetableStands.slice(0, 4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-          {extras.slice(0, 2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-        </div>
+      <div className="gt-market-layout gt-market-layout-carousel">
+        <div className="gt-market-stalls-carousel"><StandStepper selected={selected} onToggle={toggle} perView={phone ? 1 : 3} /></div>
         <aside className="gt-basket-wrap">
           <div
             className={`gt-basket ${selected.length ? "has-produce" : ""}`}
@@ -153,10 +216,6 @@ export function ProducePicker({ selected, onChange }: { selected: string[]; onCh
           </div>
           <p className="gt-selection-note">{selected.length ? `${selected.length} kind${selected.length === 1 ? "" : "s"} of good things to grow.` : "Choose one or more crops to get started."}</p>
         </aside>
-        <div className="gt-market-stalls gt-market-stalls-right" aria-label="Leafy, flower, fruit vegetable and pollinator stands">
-          {vegetableStands.slice(4).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-          {extras.slice(2).map((stand) => <StandPanel key={stand.kind} stand={stand} selected={selected} onToggle={toggle} />)}
-        </div>
       </div>
     </div>
   );

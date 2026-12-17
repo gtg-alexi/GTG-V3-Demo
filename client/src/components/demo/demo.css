@@ -100,8 +100,12 @@
 .gt-mini-buddy .gb-buddy { --gb-s: 1; }
 
 /* ---------- Calendar ---------- */
-.gt-cal-grid { display: grid; gap: 4px; min-width: 720px; }
-.gt-cal-cell { height: 30px; border-radius: 4px; font-size: 11px; display: flex; align-items: center; padding-left: 6px; color: #2b2522; }
+/* Faint month and row lines so the season view reads as a grid. */
+.gt-cal-grid { display: grid; gap: 0; min-width: 720px; }
+.gt-cal-head { padding: 0 0 6px 6px; border-left: 1px solid rgba(48, 79, 65, .1); }
+.gt-cal-rowhead { padding: 3px 0; border-top: 1px solid rgba(48, 79, 65, .07); }
+.gt-cal-slot { padding: 3px 2px; border-left: 1px solid rgba(48, 79, 65, .1); border-top: 1px solid rgba(48, 79, 65, .07); }
+.gt-cal-cell { display: block; height: 30px; border-radius: 4px; }
 .gt-cal-start { background: #c7d8ea; }
 .gt-cal-transplant { background: #4b7f64; color: #fff; }
 .gt-cal-harvest { background: #e9a86b; }
@@ -124,6 +128,9 @@
   background: #f6ecd6; border: 4px solid #6e4529; box-shadow: 4px 4px 0 #4a3834;
   padding: 8px 16px; min-width: 200px;
 }
+.gt-sun { position: absolute; top: 18px; right: 22px; width: 108px; height: 108px; image-rendering: pixelated; pointer-events: none; }
+@media (min-width: 1024px) { .gt-sun { width: 144px; height: 144px; top: 22px; right: 30px; } }
+@media (max-width: 640px) { .gt-sun { width: 72px; height: 72px; top: 56px; right: 12px; } }
 .gt-buddy-wrap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); }
 
 /* Garden Buddy layered sprite (from the garden-buddy package). */
@@ -154,6 +161,7 @@
 .gt-mood-meter { height: 10px; border-radius: 999px; background: #e9e5dc; overflow: hidden; }
 .gt-mood-meter > span { display: block; height: 100%; background: #4b7f64; border-radius: 999px; transition: width .4s; }
 .gt-task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; min-height: 44px; cursor: pointer; }
+.gt-task-group { font-family: Candara, Georgia, serif; font-size: 1rem; font-weight: 700; color: #304f41; }
 .gt-task:hover { background: #f4f6ee; }
 .gt-task input { width: 20px; height: 20px; margin-top: 2px; accent-color: #4b7f64; flex: none; }
 .gt-task[data-done="true"] .gt-task-title { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
@@ -166,3 +174,13 @@
 @media (max-width: 767px) { .gt-app-nav a, .gt-app-nav button { width: auto; } }
 .gt-app-nav [aria-current="page"] { background: #dfe9cf; font-weight: 700; }
 .gt-soon { font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 999px; background: #fbf1df; color: #8a5a2b; text-transform: uppercase; }
+
+/* ---------- Plan summary: three lines and a fade on phones ---------- */
+.gt-summary-toggle { margin-top: 6px; padding: 4px 0; min-height: 32px; font-size: 14px; font-weight: 700; color: #4b7f64; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  .gt-summary-clamp[data-expanded="false"] {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  }
+}

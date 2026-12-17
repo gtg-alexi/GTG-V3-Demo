@@ -31,19 +31,31 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export const BED_TIERS = [
-  { id: "small", title: "Small plot", range: "1–25 sq ft", example: "A few containers or a compact raised bed", className: "bed-small" },
-  { id: "medium", title: "Medium plot", range: "Over 25–100 sq ft", example: "A roomy backyard bed or two", className: "bed-medium" },
-  { id: "large", title: "Large plot", range: "Over 100 sq ft", example: "A generous kitchen garden", className: "bed-large" },
+  { id: "small", title: "Small space", range: "1 to 25 sq ft", className: "bed-small" },
+  { id: "medium", title: "Medium space", range: "Over 25 to 100 sq ft", className: "bed-medium" },
+  { id: "large", title: "Large space", range: "Over 100 sq ft", className: "bed-large" },
 ] as const;
 export const WEEKLY_HOURS = [
-  { value: "1", label: "1 hour", request: "1" },
-  { value: "2", label: "2 hours", request: "2" },
-  { value: "3", label: "3 hours", request: "3" },
-  { value: "5", label: "5 hours", request: "5" },
-  { value: "8", label: "8 hours", request: "8" },
-  { value: "12", label: "12 hours", request: "12" },
-  { value: "16", label: "16+ hours", request: "16+" },
+  { value: "1", label: "1 hour", request: "1 hour a week" },
+  { value: "2", label: "2 hours", request: "2 hours a week" },
+  { value: "3", label: "3 hours", request: "3 hours a week" },
+  { value: "5", label: "5 hours", request: "5 hours a week" },
+  { value: "8", label: "8 hours", request: "8 hours a week" },
+  { value: "12", label: "12 hours", request: "12 hours a week" },
+  { value: "16", label: "16+ hours", request: "16 or more hours a week" },
 ] as const;
+export const DAILY_MINUTES = [
+  { value: "d10", label: "10 min", request: "10 minutes a day (about 1 hour a week)" },
+  { value: "d15", label: "15 min", request: "15 minutes a day (about 2 hours a week)" },
+  { value: "d20", label: "20 min", request: "20 minutes a day (about 2.5 hours a week)" },
+  { value: "d30", label: "30 min", request: "30 minutes a day (about 3.5 hours a week)" },
+  { value: "d45", label: "45 min", request: "45 minutes a day (about 5 hours a week)" },
+  { value: "d60", label: "60 min", request: "1 hour a day (about 7 hours a week)" },
+  { value: "d90", label: "90+ min", request: "90 or more minutes a day (10+ hours a week)" },
+] as const;
+type TimeMode = "daily" | "weekly";
+const timeOptions = (mode: TimeMode): readonly { value: string; label: string; request: string }[] => mode === "daily" ? DAILY_MINUTES : WEEKLY_HOURS;
+const timeOption = (value: string) => [...WEEKLY_HOURS, ...DAILY_MINUTES].find((item) => item.value === value);
 export const EXPERIENCE_STAGES = [
   { value: "curious beginner", label: "Curious beginner", detail: "Learning the basics, one plant at a time." },
   { value: "new grower", label: "New grower", detail: "A little experience, ready for a few more." },
@@ -56,11 +68,12 @@ const STEPS = [
   { id: 1, title: "Your Location", subtitle: "Start with the growing climate around you.", icon: <MapPin className="w-5 h-5" /> },
   { id: 2, title: "Space & Budget", subtitle: "A little or a lot, we'll make it work.", icon: <SquareStack className="w-5 h-5" /> },
   { id: 3, title: "Your Schedule", subtitle: "A realistic rhythm makes a happy garden.", icon: <Clock className="w-5 h-5" /> },
-  { id: 4, title: "What to Grow", subtitle: "Pick the things you'd be delighted to harvest.", icon: <Leaf className="w-5 h-5" /> },
+  { id: 4, title: "What to Grow", subtitle: "Pick the things you would like to grow the most.", icon: <Leaf className="w-5 h-5" /> },
   { id: 5, title: "Experience Level", subtitle: "We'll meet you at your stage of the journey.", icon: <GraduationCap className="w-5 h-5" /> },
   { id: 6, title: "Your Setup", subtitle: "Tell us what you already have on hand.", icon: <Wrench className="w-5 h-5" /> },
 ];
 const OWNED_TOOL_OPTIONS = ["Hand trowel", "Garden gloves", "Watering can or hose", "Pruners", "Shovel", "Rake", "Planter pots", "5 Gallon buckets", "Raised bed frame", "Compost bin"];
+const SCRAP_MATERIAL_OPTIONS = ["Scrap wood or pallets", "Old bricks or pavers", "Cinder blocks", "Milk jugs or plastic bottles", "Old windows"];
 type Space = { id: number; type: string; name: string; length: string; width: string; depth: string };
 
 export function bedTierForArea(area: number): string | null {
@@ -96,6 +109,7 @@ export default function GardenForm() {
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const advancingStep = useRef(false);
+  const generationLeft = useRef(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingMessage, setGeneratingMessage] = useState("");
   const [generationError, setGenerationError] = useState("");
@@ -107,6 +121,7 @@ export default function GardenForm() {
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [nextSpaceId, setNextSpaceId] = useState(1);
   const [experienceStage, setExperienceStage] = useState(0);
+  const [timeMode, setTimeMode] = useState<TimeMode>("weekly");
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: { location: "", gardenSpace: "", budget: "", householdSize: "1", timeAvailable: "1", producePreferences: "", experienceLevel: EXPERIENCE_STAGES[0].value, existingTools: "", additionalNotes: "" },
@@ -125,6 +140,11 @@ export default function GardenForm() {
   const changeAdditionalPlants = (value: string) => {
     setAdditionalPlants(value);
     form.setValue("producePreferences", [...selectedPlants, ...(value.trim() ? [value.trim()] : [])].join(", "), { shouldValidate: true });
+  };
+  const switchTimeMode = (mode: TimeMode) => {
+    if (mode === timeMode) return;
+    setTimeMode(mode);
+    form.setValue("timeAvailable", timeOptions(mode)[0].value, { shouldValidate: true, shouldDirty: true });
   };
   const toggleTool = (tool: string) => setOwnedTools((current) => current.includes(tool) ? current.filter((value) => value !== tool) : [...current, tool]);
   const updateSpace = (id: number, key: keyof Space, value: string) => setSpaces((current) => current.map((space) => space.id === id ? { ...space, [key]: value } : space));
@@ -146,7 +166,7 @@ export default function GardenForm() {
     if (step === 2) {
       const area = Number(form.getValues("gardenSpace"));
       if (bedTierForArea(area) !== bedTier) {
-        form.setError("gardenSpace", { type: "validate", message: `This area does not fit the ${bedTier} plot. Choose the matching bed size or enter an area in its range.` });
+        form.setError("gardenSpace", { type: "validate", message: `This area does not fit the ${bedTier} space. Choose the matching size or enter an area in its range.` });
         return false;
       }
     }
@@ -180,6 +200,7 @@ export default function GardenForm() {
     if (currentStep !== 6) return;
     if (!(await validateStep(6))) return;
     setGenerationError("");
+    generationLeft.current = false;
     setIsGenerating(true);
     let msgIndex = 0;
     setGeneratingMessage(generatingMessages[0]);
@@ -192,7 +213,8 @@ export default function GardenForm() {
       return `${space.type}: ${space.name.trim()}, ${space.length} ft × ${space.width} ft (${area.toLocaleString(undefined, { maximumFractionDigits: 2 })} sq ft)${space.depth.trim() ? `, ${space.depth} ft deep` : ""}`;
     });
     const ownedDescription = [
-      ownedTools.length ? `Tools and supplies already owned: ${ownedTools.join(", ")}` : "",
+      ownedTools.filter((item) => !SCRAP_MATERIAL_OPTIONS.includes(item)).length ? `Tools and supplies already owned: ${ownedTools.filter((item) => !SCRAP_MATERIAL_OPTIONS.includes(item)).join(", ")}` : "",
+      ownedTools.some((item) => SCRAP_MATERIAL_OPTIONS.includes(item)) ? `Reclaimed or scrap materials on hand to upcycle in the garden: ${ownedTools.filter((item) => SCRAP_MATERIAL_OPTIONS.includes(item)).join(", ")}` : "",
       describedSpaces.length ? `Existing growing spaces:\n- ${describedSpaces.join("\n- ")}` : "",
       data.existingTools?.trim() ? `Other tools or setup notes: ${data.existingTools.trim()}` : "",
     ].filter(Boolean).join("\n\n");
@@ -201,7 +223,7 @@ export default function GardenForm() {
       gardenSpace: data.gardenSpace,
       householdSize: data.householdSize,
       budget: data.budget,
-      timeAvailable: WEEKLY_HOURS.find((item) => item.value === data.timeAvailable)?.request ?? data.timeAvailable,
+      timeAvailable: timeOption(data.timeAvailable)?.request ?? data.timeAvailable,
       producePreferences: data.producePreferences,
       experienceLevel: data.experienceLevel,
       existingTools: ownedDescription,
@@ -211,6 +233,7 @@ export default function GardenForm() {
     try {
       const response = await apiRequest("POST", "/api/generate-garden-plan", requestData);
       const result = await response.json();
+      if (generationLeft.current) { clearInterval(interval); return; }
       if (!result?.plan) throw new Error("The garden plan response was incomplete. Please try again.");
       clearInterval(interval);
       localStorage.setItem("gardenPlan", JSON.stringify(result.plan));
@@ -219,6 +242,7 @@ export default function GardenForm() {
       setLocation("/demo/preview");
     } catch (error) {
       clearInterval(interval);
+      if (generationLeft.current) return;
       setIsGenerating(false);
       setGenerationError(error instanceof Error ? error.message : "We couldn't create your garden plan. Please try again.");
     }
@@ -231,6 +255,11 @@ export default function GardenForm() {
         <h2 className="text-2xl font-bold mb-3" style={{ fontFamily: "Candara, Georgia, serif" }}>Growing your garden plan</h2>
         <p className="text-muted-foreground text-sm mb-8" aria-live="polite">{generatingMessage}</p>
         <div className="space-y-2">{generatingMessages.slice(0, 4).map((message, index) => <div key={message} className="flex items-center gap-3 text-sm text-muted-foreground"><span className="w-4 h-4 rounded-full bg-primary/20 flex items-center justify-center"><span className="w-2 h-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: `${index * .3}s` }} /></span>{message.replace("...", "")}</div>)}</div>
+        <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+          <Button type="button" onClick={() => { generationLeft.current = true; startSampleDemo(); setLocation("/demo/plan"); }} data-testid="button-loading-skip">Skip to the sample plan <ChevronRight className="w-4 h-4 ml-1" /></Button>
+          <Button type="button" variant="outline" onClick={() => { generationLeft.current = true; setLocation("/"); }} data-testid="button-loading-home"><ChevronLeft className="w-4 h-4 mr-1" />Back to homepage</Button>
+        </div>
+        <p className="text-xs text-muted-foreground mt-3">The sample plan opens Sarah's garden in Providence, RI, with the full app.</p>
       </div>
     </div>
   );
@@ -266,22 +295,22 @@ export default function GardenForm() {
             <form onSubmit={(event) => event.preventDefault()} className="space-y-5">
               {currentStep === 1 && <div className="gt-step-content space-y-5">
                 <div><Label htmlFor="location" className="text-sm font-semibold mb-2 block">City & state / region</Label><div className="relative"><MapPin className="absolute left-3 top-3 h-4 w-4 text-primary" /><Input id="location" className="pl-9" placeholder="e.g., Austin, Texas" {...form.register("location")} data-testid="input-location" /></div>{errorFor("location") && <p className="text-destructive text-xs mt-1">{errorFor("location")}</p>}<p className="text-xs text-muted-foreground mt-2">Your local climate helps us recommend the right planting windows and frost dates.</p></div>
-                <div className="gt-location-note"><Sprout size={20} /><span>We plan for real backyards, balconies and windowsills — wherever your patch of green lives.</span></div>
+                <div className="gt-location-note"><Sprout size={20} /><span>We plan for real backyards, balconies and windowsills, wherever your patch of green lives.</span></div>
               </div>}
 
               {currentStep === 2 && <div className="gt-step-content space-y-6">
                 <div>
-                  <div className="flex justify-between items-end gap-2 mb-3"><Label className="text-sm font-semibold">How much growing space do you have?</Label><span className="text-[11px] text-muted-foreground">Square feet</span></div>
+                  <div className="mb-3"><Label className="text-sm font-semibold">How much growing space do you have?</Label></div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {BED_TIERS.map((tier) => <div key={tier.id} className={`gt-bed-choice ${bedTier === tier.id ? "chosen" : ""}`}>
                       <div className="gt-bed-illustration">
                         <button type="button" onClick={() => toggleTier(tier.id)} className={`gt-bed-art ${tier.className}`} aria-label={`Choose ${tier.title}, ${tier.range}`} aria-pressed={bedTier === tier.id} data-testid={`button-bed-${tier.id}`}><span className="gt-bed-plant plant-a" /><span className="gt-bed-plant plant-b" /><span className="gt-bed-plant plant-c" /><span className="gt-bed-dirt" /></button>
                         <Input aria-label={`${tier.title} area in square feet`} className="gt-bed-inline-input" type="number" min="1" step="any" inputMode="decimal" placeholder="sq ft" value={bedTier === tier.id ? form.watch("gardenSpace") : ""} onFocus={() => { if (bedTier !== tier.id) toggleTier(tier.id); }} onChange={(event) => { if (bedTier !== tier.id) setBedTier(tier.id); form.setValue("gardenSpace", event.target.value, { shouldValidate: true, shouldDirty: true }); }} />
                       </div>
-                      <button type="button" onClick={() => toggleTier(tier.id)} className="gt-bed-label-button"><span className="gt-bed-title">{tier.title}</span><span className="gt-bed-range">{tier.range}</span></button><span className="gt-bed-example">{tier.example}</span>
+                      <button type="button" onClick={() => toggleTier(tier.id)} className="gt-bed-label-button"><span className="gt-bed-title">{tier.title}</span><span className="gt-bed-range">{tier.range}</span></button>
                     </div>)}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-2">Type your area right inside the picture. Decimals are welcome — 25.5 sq ft is a medium plot.</p>
+                  <p className="text-[11px] text-muted-foreground mt-2">Type your area right inside the picture. Decimals are welcome, so 25.5 sq ft is a medium space.</p>
                   {errorFor("gardenSpace") && <p role="alert" className="text-destructive text-xs mt-1">{errorFor("gardenSpace")}</p>}
                   <div className="gt-coming-soon"><Camera size={18} /><span><b>Measure with a photo</b><small>Coming soon · enter your area above for now</small></span><span className="gt-coming-tag">SOON</span></div>
                 </div>
@@ -319,13 +348,22 @@ export default function GardenForm() {
                 </div>
               </div>}
 
-              {currentStep === 3 && <div className="gt-step-content space-y-5">
-                <div className="gt-slider-heading"><div><Label htmlFor="time-slider" className="text-sm font-semibold">Time you can give your garden</Label><p className="text-xs text-muted-foreground mt-1">A little tending, often, goes a long way.</p></div><span className="gt-slider-value">{WEEKLY_HOURS.find((item) => item.value === form.watch("timeAvailable"))?.label ?? "Choose"}</span></div>
-                <input id="time-slider" className="gt-range" type="range" min="0" max={WEEKLY_HOURS.length - 1} step="1" value={Math.max(0, WEEKLY_HOURS.findIndex((item) => item.value === form.watch("timeAvailable")))} onChange={(event) => form.setValue("timeAvailable", WEEKLY_HOURS[Number(event.target.value)].value, { shouldValidate: true, shouldDirty: true })} aria-valuetext={`${WEEKLY_HOURS.find((item) => item.value === form.watch("timeAvailable"))?.label ?? "1 hour"} per week`} data-testid="slider-time-available" />
-                <div className="gt-range-ticks"><span>Gentle start</span><span>Full-on garden</span></div>
-                <div className="gt-schedule-note"><Clock size={18} /><span>We'll tailor the planting mix and care rhythm to <b>{WEEKLY_HOURS.find((item) => item.value === form.watch("timeAvailable"))?.label || "your week"} per week</b>.</span></div>
-                {errorFor("timeAvailable") && <p role="alert" className="text-destructive text-xs">{errorFor("timeAvailable")}</p>}
-              </div>}
+              {currentStep === 3 && (() => {
+                const options = timeOptions(timeMode);
+                const index = Math.max(0, options.findIndex((item) => item.value === form.watch("timeAvailable")));
+                const chosen = options[index];
+                const unit = timeMode === "daily" ? "a day" : "a week";
+                return <div className="gt-step-content space-y-5">
+                  <div className="gt-time-toggle" role="radiogroup" aria-label="Measure your time by day or by week">
+                    {(["daily", "weekly"] as const).map((mode) => <button key={mode} type="button" role="radio" aria-checked={timeMode === mode} className={timeMode === mode ? "active" : ""} onClick={() => switchTimeMode(mode)} data-testid={`button-time-${mode}`}>{mode === "daily" ? "Daily" : "Weekly"}</button>)}
+                  </div>
+                  <div className="gt-slider-heading"><Label htmlFor="time-slider" className="text-sm font-semibold">Time you can give your garden</Label><span className="gt-slider-value">{chosen.label} {unit}</span></div>
+                  <input id="time-slider" className="gt-range" type="range" min="0" max={options.length - 1} step="1" value={index} onChange={(event) => form.setValue("timeAvailable", options[Number(event.target.value)].value, { shouldValidate: true, shouldDirty: true })} aria-valuetext={`${chosen.label} ${unit}`} data-testid="slider-time-available" />
+                  <div className="gt-range-ticks"><span>Gentle start</span><span>Full-on garden</span></div>
+                  <div className="gt-schedule-note"><Clock size={18} /><span>We'll tailor the planting mix and care rhythm to <b>{chosen.label} {unit}</b>.</span></div>
+                  {errorFor("timeAvailable") && <p role="alert" className="text-destructive text-xs">{errorFor("timeAvailable")}</p>}
+                </div>;
+              })()}
 
               {currentStep === 4 && <div className="gt-step-content">
                 <ProducePicker selected={selectedPlants} onChange={setSelected} />
@@ -345,10 +383,12 @@ export default function GardenForm() {
                 <section>
                   <div className="flex items-center justify-between gap-3 mb-3"><div><h2 className="text-sm font-bold">Tools & supplies you already own</h2><p className="text-xs text-muted-foreground mt-1">We'll leave these off your shopping list.</p></div><span className="gt-small-count">{ownedTools.length} checked</span></div>
                   <div className="gt-tool-grid">{OWNED_TOOL_OPTIONS.map((tool) => <label className={`gt-tool-option ${ownedTools.includes(tool) ? "checked" : ""}`} key={tool}><input type="checkbox" checked={ownedTools.includes(tool)} onChange={() => toggleTool(tool)} /><span className="gt-custom-check"><Check size={12} /></span><span>{tool}</span></label>)}</div>
+                  <div className="mt-5"><h2 className="text-sm font-bold">Scrap materials you could upcycle</h2><p className="text-xs text-muted-foreground mt-1">Reclaimed items we can turn into beds, borders and seed starters.</p></div>
+                  <div className="gt-tool-grid mt-3">{SCRAP_MATERIAL_OPTIONS.map((tool) => <label className={`gt-tool-option ${ownedTools.includes(tool) ? "checked" : ""}`} key={tool}><input type="checkbox" checked={ownedTools.includes(tool)} onChange={() => toggleTool(tool)} /><span className="gt-custom-check"><Check size={12} /></span><span>{tool}</span></label>)}</div>
                 </section>
                 <section className="gt-spaces-section">
-                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-bold">Growing spaces you have</h2><p className="text-xs text-muted-foreground mt-1">Raised beds, containers, buckets — add each one.</p></div><Button type="button" variant="outline" size="sm" onClick={addSpace}><Plus className="w-4 h-4 mr-1" />Add space</Button></div>
-                  {spaces.length === 0 ? <div className="gt-no-spaces"><Ruler size={17} /><span>No existing beds or containers? That's fine — we'll plan from scratch.</span></div> : <div className="space-y-3 mt-3">{spaces.map((space) => <div className="gt-space-card" key={space.id}>
+                  <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-bold">Growing spaces you have</h2><p className="text-xs text-muted-foreground mt-1">Raised beds, containers, buckets: add each one.</p></div><Button type="button" variant="outline" size="sm" onClick={addSpace}><Plus className="w-4 h-4 mr-1" />Add space</Button></div>
+                  {spaces.length === 0 ? <div className="gt-no-spaces"><Ruler size={17} /><span>No existing beds or containers? That's fine, we'll plan from scratch.</span></div> : <div className="space-y-3 mt-3">{spaces.map((space) => <div className="gt-space-card" key={space.id}>
                     <div className="gt-space-card-top"><select aria-label="Growing space type" value={space.type} onChange={(event) => updateSpace(space.id, "type", event.target.value)}><option>Raised bed</option><option>Container</option><option>Garden row</option><option>Greenhouse bed</option><option>Other</option></select><button type="button" onClick={() => setSpaces((current) => current.filter((item) => item.id !== space.id))} aria-label={`Remove growing space ${space.name || ""}`}><Trash2 size={15} /></button></div>
                     <Label className="sr-only" htmlFor={`space-name-${space.id}`}>Space name</Label><Input id={`space-name-${space.id}`} className="gt-space-name" placeholder="Name it, e.g. Patio bed" value={space.name} onChange={(event) => updateSpace(space.id, "name", event.target.value)} />
                     <div className="gt-dimension-grid"><label>Length (ft)<Input aria-label="Length in feet" type="number" min="0.01" step="any" value={space.length} placeholder="4" onChange={(event) => updateSpace(space.id, "length", event.target.value)} /></label><span className="gt-dimension-times">×</span><label>Width (ft)<Input aria-label="Width in feet" type="number" min="0.01" step="any" value={space.width} placeholder="8" onChange={(event) => updateSpace(space.id, "width", event.target.value)} /></label><label>Depth (ft) <small>optional</small><Input aria-label="Optional depth in feet" type="number" min="0.01" step="any" value={space.depth} placeholder="1" onChange={(event) => updateSpace(space.id, "depth", event.target.value)} /></label></div>
