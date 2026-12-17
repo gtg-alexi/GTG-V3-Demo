@@ -226,12 +226,11 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="w-full overflow-hidden bg-transparent">
+      <div className="w-full bg-transparent">
         <img
           src={gtgRunner}
           alt="Garden silhouette"
-          className="w-full object-cover opacity-60"
-          style={{ maxHeight: "80px" }}
+          className="w-full h-auto block opacity-60"
           data-testid="img-garden-runner"
         />
       </div>
