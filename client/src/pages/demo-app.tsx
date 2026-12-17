@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, CloudSun, Home, LayoutGrid, MessageCircle, NotebookPen, ShieldCheck, ShoppingCart, Sprout, Tag } from "lucide-react";
 import gtgLogo from "@assets/GTG_Text_Logo__1771974265275.png";
 import { RestartDemoButton } from "@/components/demo/demo-header";
 import { GardenBuddy, moodFor, type Mood } from "@/components/demo/garden-buddy";
+import { BedEditor } from "@/components/demo/bed-editor";
+import { PlantingCalendar } from "@/components/demo/planting-calendar";
+import { ShoppingList } from "@/components/demo/shopping-list";
+import { PlanOverview, SectionHeading } from "@/components/demo/plan-overview";
 import { cropsForPlan, type Crop } from "@/demo/crops";
 import { loadDemoState, readJSON, TASKS_KEY, writeJSON } from "@/demo/store";
 import "@/components/demo/demo.css";
@@ -48,14 +51,25 @@ const COMING_SOON = [
   { id: "privacy", icon: ShieldCheck, title: "Privacy and export", text: "No ads, no data selling, and a one-click export of everything you've logged." },
 ];
 
+// Sections that open inside the app, next to the sidebar. The address keeps the
+// section (#bed etc.) so the browser back button moves between them.
+const VIEWS = ["home", "plan", "bed", "calendar", "shopping"] as const;
+type View = (typeof VIEWS)[number];
+
+function viewFromHash(): View {
+  const hash = window.location.hash.replace("#", "");
+  return (VIEWS as readonly string[]).includes(hash) ? (hash as View) : "home";
+}
+
 function greetingFor(date: Date) {
   const hour = date.getHours();
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
 export default function DemoApp() {
-  const [, setLocation] = useLocation();
-  const { plan, profile } = useMemo(loadDemoState, []);
+  const { plan, profile, sources } = useMemo(loadDemoState, []);
+  const [view, setView] = useState<View>(viewFromHash);
+  const navRef = useRef<HTMLElement>(null);
   const crops = useMemo(() => cropsForPlan(plan.recommendedPlants.map((p) => p.name)), [plan]);
   const weekly = useMemo(() => weeklyTasks(crops), [crops]);
   const tasks = useMemo(() => [...DAILY_TASKS, ...weekly], [weekly]);
@@ -65,6 +79,21 @@ export default function DemoApp() {
 
   useEffect(() => writeJSON(TASKS_KEY, done), [done]);
   useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    const onPop = () => { setView(viewFromHash()); window.scrollTo(0, 0); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // On phones the menu is a sideways strip: keep the open item in sight.
+  useEffect(() => {
+    navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [view]);
+
+  const open = (next: View) => {
+    if (next !== view) window.history.pushState(null, "", next === "home" ? window.location.pathname : `#${next}`);
+    setView(next);
+    window.scrollTo(0, 0);
+  };
   useEffect(() => {
     ["thriving", "okay", "wilting", "okay-blink", "wilting-blink"].forEach((face) => { new Image().src = `/garden-buddy/buddy/face-${face}.svg`; });
   }, []);
@@ -81,28 +110,33 @@ export default function DemoApp() {
     if (completing) setCheer((n) => n + 1);
   };
 
-  const nav: { label: string; icon: typeof Home; current?: boolean; soon?: boolean; onClick: () => void }[] = [
-    { label: "Home", icon: Home, current: true, onClick: () => window.scrollTo({ top: 0 }) },
-    { label: "My garden plan", icon: Sprout, onClick: () => setLocation("/demo/plan#plan") },
-    { label: "Bed editor", icon: LayoutGrid, onClick: () => setLocation("/demo/plan#bed") },
-    { label: "Planting calendar", icon: CalendarDays, onClick: () => setLocation("/demo/plan#calendar") },
-    { label: "Shopping list", icon: ShoppingCart, onClick: () => setLocation("/demo/plan#shopping") },
+  const nav: { label: string; icon: typeof Home; view?: View; soon?: boolean; onClick: () => void }[] = [
+    { label: "Home", icon: Home, view: "home", onClick: () => open("home") },
+    { label: "My garden plan", icon: Sprout, view: "plan", onClick: () => open("plan") },
+    { label: "Bed editor", icon: LayoutGrid, view: "bed", onClick: () => open("bed") },
+    { label: "Planting calendar", icon: CalendarDays, view: "calendar", onClick: () => open("calendar") },
+    { label: "Shopping list", icon: ShoppingCart, view: "shopping", onClick: () => open("shopping") },
     ...COMING_SOON.map((item) => ({
       label: item.title, icon: item.icon, soon: true,
-      onClick: () => document.getElementById(`soon-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      onClick: () => {
+        // Coming soon cards live on Home, so go there first if needed.
+        const scroll = () => document.getElementById(`soon-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (view === "home") scroll();
+        else { open("home"); setTimeout(scroll, 60); }
+      },
     })),
   ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      <aside className="md:w-64 md:min-h-screen bg-card border-b md:border-b-0 md:border-r border-border md:sticky md:top-0 md:self-start md:h-screen flex flex-col">
+      <aside className="md:w-64 shrink-0 bg-card border-b md:border-b-0 md:border-r border-border sticky top-0 z-30 md:self-start md:h-screen flex flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:py-5">
           <img src={gtgLogo} alt="Green Thumb Gardening" className="h-9 object-contain" />
           <RestartDemoButton className="md:hidden" />
         </div>
-        <nav aria-label="App" className="gt-app-nav flex md:flex-col gap-1 px-3 pb-3 overflow-x-auto md:overflow-visible">
+        <nav ref={navRef} aria-label="App" className="gt-app-nav flex md:flex-col gap-1 px-3 pb-3 overflow-x-auto md:overflow-x-visible md:overflow-y-auto md:min-h-0">
           {nav.map((item) => (
-            <button key={item.label} type="button" onClick={item.onClick} aria-current={item.current ? "page" : undefined} className="shrink-0 md:shrink" data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}>
+            <button key={item.label} type="button" onClick={item.onClick} aria-current={item.view === view ? "page" : undefined} className="shrink-0 md:shrink" data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}>
               <span className="inline-flex items-center gap-2.5 whitespace-nowrap"><item.icon className="w-4 h-4" aria-hidden="true" />{item.label}</span>
               {item.soon && <span className="gt-soon hidden md:inline">Soon</span>}
             </button>
@@ -112,6 +146,31 @@ export default function DemoApp() {
       </aside>
 
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+        {view === "plan" && (
+          <section aria-labelledby="app-plan-title" className="max-w-6xl w-full">
+            <SectionHeading id="app-plan-title" eyebrow="My garden plan" title={plan.gardenOverview.title} />
+            <PlanOverview plan={plan} profile={profile} sources={sources} />
+          </section>
+        )}
+        {view === "bed" && (
+          <section aria-labelledby="app-bed-title" className="max-w-6xl w-full">
+            <SectionHeading id="app-bed-title" eyebrow="Bed editor" title="Arrange your garden" lede="Drag plants to move them, or switch formats to try in-ground rows, containers or planter pots. Your layout is saved as you go." />
+            <BedEditor crops={crops} plants={plan.recommendedPlants} />
+          </section>
+        )}
+        {view === "calendar" && (
+          <section aria-labelledby="app-calendar-title" className="max-w-6xl w-full">
+            <SectionHeading id="app-calendar-title" eyebrow="Planting calendar" title="When to plant and harvest" lede={profile.zone ? `Timed to ${profile.location}: last frost in early May, first frost in mid-October (zone ${profile.zone}).` : `Timed to the frost dates for ${profile.location}.`} />
+            <PlantingCalendar calendar={plan.plantingCalendar} crops={crops} />
+          </section>
+        )}
+        {view === "shopping" && (
+          <section aria-labelledby="app-shopping-title" className="max-w-6xl w-full">
+            <SectionHeading id="app-shopping-title" eyebrow="Shopping list" title="What to pick up" lede="Built from your plan, minus the tools you already own. Free and reused options are included." />
+            <ShoppingList items={plan.shoppingList} budget={profile.budget} ownedTools={profile.ownedTools} />
+          </section>
+        )}
+        {view === "home" && <>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <section className="gt-scene" aria-label={`Garden scene. ${summary}`} style={{ minHeight: 420 }}>
             <div className="gt-sign" aria-hidden="true">
@@ -188,6 +247,7 @@ export default function DemoApp() {
             ))}
           </div>
         </section>
+        </>}
       </main>
     </div>
   );
