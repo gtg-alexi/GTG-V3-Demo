@@ -35,15 +35,12 @@ export const BED_TIERS = [
   { id: "medium", title: "Medium space", range: "Over 25 to 100 sq ft", className: "bed-medium" },
   { id: "large", title: "Large space", range: "Over 100 sq ft", className: "bed-large" },
 ] as const;
-export const WEEKLY_HOURS = [
-  { value: "1", label: "1 hour", request: "1 hour a week" },
-  { value: "2", label: "2 hours", request: "2 hours a week" },
-  { value: "3", label: "3 hours", request: "3 hours a week" },
-  { value: "5", label: "5 hours", request: "5 hours a week" },
-  { value: "8", label: "8 hours", request: "8 hours a week" },
-  { value: "12", label: "12 hours", request: "12 hours a week" },
-  { value: "16", label: "16+ hours", request: "16 or more hours a week" },
-] as const;
+export const WEEKLY_HOURS = Array.from({ length: 16 }, (_, index) => {
+  const hours = index + 1;
+  if (hours === 1) return { value: "1", label: "1 hour", request: "1 hour a week" };
+  if (hours === 16) return { value: "16", label: "16+ hours", request: "16 or more hours a week" };
+  return { value: String(hours), label: `${hours} hours`, request: `${hours} hours a week` };
+});
 export const DAILY_MINUTES = [
   { value: "d10", label: "10 min", request: "10 minutes a day (about 1 hour a week)" },
   { value: "d15", label: "15 min", request: "15 minutes a day (about 2 hours a week)" },

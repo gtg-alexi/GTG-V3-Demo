@@ -100,7 +100,7 @@ export default function DemoApp() {
 
   const doneCount = tasks.filter((task) => done.includes(task.id)).length;
   const mood = moodFor(doneCount, tasks.length);
-  const buddyName = "Pip";
+  const buddyName = "Kipo";
   const greeting = `${greetingFor(new Date())}${profile.firstName ? `, ${profile.firstName}` : ""}`;
   const summary = `${buddyName} ${MOOD_TEXT[mood]}; ${doneCount} of ${tasks.length} tasks done.`;
 
