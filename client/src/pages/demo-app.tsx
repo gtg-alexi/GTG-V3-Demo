@@ -192,7 +192,7 @@ export default function DemoApp() {
               <span className="text-sm text-muted-foreground" data-testid="text-task-count">{doneCount} of {tasks.length} done</span>
             </div>
             <div className="gt-mood-meter" aria-hidden="true"><span style={{ width: `${(doneCount / tasks.length) * 100}%` }} /></div>
-            <p className="text-sm" aria-live="polite" data-testid="text-buddy-mood">
+            <p className="text-sm leading-5 min-h-[2.5rem]" aria-live="polite" data-testid="text-buddy-mood">
               <strong>{buddyName}</strong> {MOOD_TEXT[mood]}. {mood === "thriving" ? "Great week!" : "Check off tasks to cheer them up."}
             </p>
             {([["Today", "Quick daily check-ins, a few minutes each.", DAILY_TASKS], ["This week", "Bigger jobs to fit in any day this week.", weekly]] as const).map(([heading, hint, group]) => (
